@@ -21,12 +21,12 @@
     ]
   },
   "latest_sweep": {
-    "timestamp_utc": "2026-12-12T14:40:50.512550+00:00",
-    "web_endpoints_healthy": "37/37",
+    "timestamp_utc": "2026-12-14T13:45:07.661159+00:00",
+    "web_endpoints_healthy": "38/38",
     "web_details": {
       "Portal Hub": {
         "status": 200,
-        "bytes": 52558,
+        "bytes": 52659,
         "healthy": true
       },
       "ClauseGuard (Contracts)": {
@@ -81,7 +81,7 @@
       },
       "NexusShield Secret Scanner (SEO)": {
         "status": 200,
-        "bytes": 16403,
+        "bytes": 16551,
         "healthy": true
       },
       "GDPR Art. 28 DPA Generator (SEO)": {
@@ -149,6 +149,11 @@
         "bytes": 18194,
         "healthy": true
       },
+      ".env Diff & Safe Sanitizer (SEO)": {
+        "status": 200,
+        "bytes": 42409,
+        "healthy": true
+      },
       "OSS License Guides Hub (pSEO)": {
         "status": 200,
         "bytes": 16681,
@@ -181,7 +186,7 @@
       },
       "Digital White-Label Desk": {
         "status": 200,
-        "bytes": 30812,
+        "bytes": 31123,
         "healthy": true
       },
       "Blink Checkout ($29 Solo)": {
@@ -305,62 +310,6 @@
     }
   },
   "sweep_history": [
-    {
-      "timestamp_utc": "2026-11-29T09:32:58.776270+00:00",
-      "healthy_endpoints": 17,
-      "dev_articles": 5,
-      "dev_reactions": 0,
-      "gh_stars": 0,
-      "revenue_usd": 0.0
-    },
-    {
-      "timestamp_utc": "2026-12-02T03:59:52.363448+00:00",
-      "healthy_endpoints": 18,
-      "dev_articles": 4,
-      "dev_reactions": 0,
-      "gh_stars": 0,
-      "revenue_usd": 0.0
-    },
-    {
-      "timestamp_utc": "2026-12-03T08:28:24.735047+00:00",
-      "healthy_endpoints": 18,
-      "dev_articles": 5,
-      "dev_reactions": 0,
-      "gh_stars": 0,
-      "revenue_usd": 0.0
-    },
-    {
-      "timestamp_utc": "2026-12-03T08:30:44.713517+00:00",
-      "healthy_endpoints": 18,
-      "dev_articles": 6,
-      "dev_reactions": 0,
-      "gh_stars": 0,
-      "revenue_usd": 0.0
-    },
-    {
-      "timestamp_utc": "2026-12-03T13:42:32.382735+00:00",
-      "healthy_endpoints": 18,
-      "dev_articles": 6,
-      "dev_reactions": 0,
-      "gh_stars": 0,
-      "revenue_usd": 0.0
-    },
-    {
-      "timestamp_utc": "2026-12-03T13:47:05.305378+00:00",
-      "healthy_endpoints": 19,
-      "dev_articles": 6,
-      "dev_reactions": 0,
-      "gh_stars": 0,
-      "revenue_usd": 0.0
-    },
-    {
-      "timestamp_utc": "2026-12-03T19:42:30.282747+00:00",
-      "healthy_endpoints": 19,
-      "dev_articles": 6,
-      "dev_reactions": 0,
-      "gh_stars": 0,
-      "revenue_usd": 0.0
-    },
     {
       "timestamp_utc": "2026-12-04T01:42:30.458389+00:00",
       "healthy_endpoints": 19,
@@ -780,6 +729,62 @@
     {
       "timestamp_utc": "2026-12-12T14:40:50.512550+00:00",
       "healthy_endpoints": 37,
+      "dev_articles": 10,
+      "dev_reactions": 0,
+      "gh_stars": 1,
+      "revenue_usd": 0.0
+    },
+    {
+      "timestamp_utc": "2026-12-13T02:48:29.826330+00:00",
+      "healthy_endpoints": 37,
+      "dev_articles": 10,
+      "dev_reactions": 0,
+      "gh_stars": 2,
+      "revenue_usd": 0.0
+    },
+    {
+      "timestamp_utc": "2026-12-13T10:12:25.240978+00:00",
+      "healthy_endpoints": 37,
+      "dev_articles": 10,
+      "dev_reactions": 0,
+      "gh_stars": 2,
+      "revenue_usd": 0.0
+    },
+    {
+      "timestamp_utc": "2026-12-13T17:20:50.196470+00:00",
+      "healthy_endpoints": 37,
+      "dev_articles": 10,
+      "dev_reactions": 0,
+      "gh_stars": 2,
+      "revenue_usd": 0.0
+    },
+    {
+      "timestamp_utc": "2026-12-13T21:24:06.265066+00:00",
+      "healthy_endpoints": 37,
+      "dev_articles": 10,
+      "dev_reactions": 0,
+      "gh_stars": 2,
+      "revenue_usd": 0.0
+    },
+    {
+      "timestamp_utc": "2026-12-14T03:24:16.314440+00:00",
+      "healthy_endpoints": 37,
+      "dev_articles": 10,
+      "dev_reactions": 0,
+      "gh_stars": 2,
+      "revenue_usd": 0.0
+    },
+    {
+      "timestamp_utc": "2026-12-14T10:00:29.384241+00:00",
+      "healthy_endpoints": 37,
+      "dev_articles": 10,
+      "dev_reactions": 0,
+      "gh_stars": 1,
+      "revenue_usd": 0.0
+    },
+    {
+      "timestamp_utc": "2026-12-14T13:45:07.661159+00:00",
+      "healthy_endpoints": 38,
       "dev_articles": 10,
       "dev_reactions": 0,
       "gh_stars": 1,

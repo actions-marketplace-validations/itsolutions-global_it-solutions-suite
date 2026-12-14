@@ -49,12 +49,14 @@ class TestPortalWebTools(unittest.TestCase):
             "eu-late-payment-calculator.html",
             "freelance-nonpayment-calculator.html",
             "ci-security-gate-generator.html",
+            "env-diff-sanitizer.html",
             "solutions.html",
             "whitelabel.js",
             "styles.css",
             "app.js",
             "feedback.js",
             "feedback.css",
+            "api/event.js",
             "sitemap.xml",
             "robots.txt"
         ]
@@ -145,6 +147,7 @@ class TestPortalWebTools(unittest.TestCase):
             "/terms-of-service-generator",
             "/retainer-schedule-generator",
             "/soc2-policy-generator",
+            "/env-diff-sanitizer",
             "/license-guides",
             "/sbom-guides",
             "/late-pay-guides",
@@ -230,6 +233,7 @@ class TestPortalWebTools(unittest.TestCase):
             ("terms-of-service-generator.html", "TOS_CLAUSE_KEYS"),
             ("retainer-schedule-generator.html", "MILESTONE_SPLITS"),
             ("soc2-policy-generator.html", "RBAC_MATRIX"),
+            ("env-diff-sanitizer.html", "ENV_SANITIZER_PATTERNS"),
             ("license-guides.html", "LICENSE_GUIDE_INDEX"),
             ("sbom-guides.html", "SBOM_GUIDE_INDEX"),
             ("late-pay-guides.html", "LATEPAY_GUIDE_INDEX"),
@@ -261,6 +265,35 @@ class TestPortalWebTools(unittest.TestCase):
         ny_html = (PORTAL_DIR / "late-pay" / "new-york-fifa.html").read_text(encoding="utf-8")
         self.assertIn("FAQPage", ny_html)
         self.assertIn("NY General Business Law", ny_html)
+
+    def test_14_tool_run_event_endpoint_privacy_and_cache_headers(self):
+        """Verifies /api/event logs zero-PII [TOOL_RUN_EVENT], filters bots, and portal vercel.json avoids immutable caching on un-hashed scripts."""
+        event_js = (PORTAL_DIR / "api" / "event.js").read_text(encoding="utf-8")
+        self.assertIn("[TOOL_RUN_EVENT]", event_js)
+        self.assertIn("VALID_TOOL_RE", event_js)
+        self.assertIn("VALID_ACTION_RE", event_js)
+        self.assertIn("BOT_UA_RE", event_js)
+
+        portal_vercel = json.loads((PORTAL_DIR / "vercel.json").read_text(encoding="utf-8"))
+        cache_rule = next(
+            (h for h in portal_vercel.get("headers", []) if "feedback.js" in h.get("source", "")),
+            None,
+        )
+        self.assertIsNotNone(cache_rule)
+        cache_val = cache_rule["headers"][0]["value"]
+        self.assertNotIn("immutable", cache_val)
+        self.assertIn("max-age=3600", cache_val)
+
+    def test_15_env_diff_sanitizer_no_zero_width_and_a11y(self):
+        """Verifies /env-diff-sanitizer has no zero-width watermarks, includes Cloudflare beacon, ARIA tabs, and responsive table container."""
+        html = (PORTAL_DIR / "env-diff-sanitizer.html").read_text(encoding="utf-8")
+        self.assertNotIn("\u200b", html)
+        self.assertIn("7deae0c9b78349ccb96e62cf3c56e747", html)
+        self.assertIn("FAQPage", html)
+        self.assertIn('focusgroup="tablist nomemory"', html)
+        self.assertIn('hidden="until-found"', html)
+        self.assertIn("container-type: inline-size", html)
+        self.assertIn("visually-hidden", html)
 
 
 if __name__ == "__main__":

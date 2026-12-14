@@ -109,3 +109,7 @@ company/growth/TRIAD_SHOWCASE.html
 !company/growth/portal/*
 
 .vercel
+
+
+# Internal company ops & paid kit build scripts (kept local, never public)
+scratch/

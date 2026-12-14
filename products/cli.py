@@ -178,6 +178,8 @@ def cmd_shield(args):
             cmd.append("--json")
         if args.output:
             cmd.extend(["--output", args.output])
+        if getattr(args, "sarif", None):
+            cmd.extend(["--sarif", args.sarif])
         if args.fail_under > 0:
             cmd.extend(["--fail-under", str(args.fail_under)])
 
@@ -859,6 +861,7 @@ def main():
     scan_sub.add_argument("path", help="Target path to audit")
     scan_sub.add_argument("--json", action="store_true", help="Output audit in JSON format")
     scan_sub.add_argument("--output", "-o", help="Write report or JSON to file")
+    scan_sub.add_argument("--sarif", help="Write SARIF 2.1.0 report to file for GitHub Code Scanning")
     scan_sub.add_argument("--fail-under", type=float, default=0.0, help="Exit with code 1 if score < threshold")
 
     sbom_sub = shield_sub.add_parser("sbom", help="Generate CycloneDX v1.5 SBOM from Python, npm, Go, or Rust manifests")

@@ -1,12 +1,12 @@
 {
-  "last_updated_utc": "2026-12-12T14:40:50.512550+00:00",
+  "last_updated_utc": "2026-12-14T13:45:07.661159+00:00",
   "latest_snapshot": {
-    "timestamp_utc": "2026-12-12T14:40:50.512550+00:00",
-    "web_endpoints_healthy": "37/37",
+    "timestamp_utc": "2026-12-14T13:45:07.661159+00:00",
+    "web_endpoints_healthy": "38/38",
     "web_details": {
       "Portal Hub": {
         "status": 200,
-        "bytes": 52558,
+        "bytes": 52659,
         "healthy": true
       },
       "ClauseGuard (Contracts)": {
@@ -61,7 +61,7 @@
       },
       "NexusShield Secret Scanner (SEO)": {
         "status": 200,
-        "bytes": 16403,
+        "bytes": 16551,
         "healthy": true
       },
       "GDPR Art. 28 DPA Generator (SEO)": {
@@ -129,6 +129,11 @@
         "bytes": 18194,
         "healthy": true
       },
+      ".env Diff & Safe Sanitizer (SEO)": {
+        "status": 200,
+        "bytes": 42409,
+        "healthy": true
+      },
       "OSS License Guides Hub (pSEO)": {
         "status": 200,
         "bytes": 16681,
@@ -161,7 +166,7 @@
       },
       "Digital White-Label Desk": {
         "status": 200,
-        "bytes": 30812,
+        "bytes": 31123,
         "healthy": true
       },
       "Blink Checkout ($29 Solo)": {

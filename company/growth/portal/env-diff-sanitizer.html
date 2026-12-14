@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Free Online .env Diff, Secret Leak Checker &amp; Safe .env.example Generator | 100% Client-Side</title>
+  <meta name="description" content="Compare .env files safely in your browser. Detect missing keys, duplicate entries, and 18 types of leaked API secrets using Shannon entropy, and auto-generate a clean .env.example and redacted diff report with zero server uploads.">
+  <meta name="keywords" content=".env diff online, env file compare secret sanitizer, generate env.example online, dotenv secret scanner, check missing env variables, safe env comparison">
+  <meta name="theme-color" content="#06080d">
+  <link rel="canonical" href="https://itsolutions-global.vercel.app/env-diff-sanitizer">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "NexusShield .env Diff & Safe .env.example Sanitizer",
+        "url": "https://itsolutions-global.vercel.app/env-diff-sanitizer",
+        "applicationCategory": "DeveloperApplication, SecurityApplication",
+        "operatingSystem": "All",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Is my .env file uploaded anywhere when using this diff sanitizer?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. All parsing, key comparison, secret scanning, and .env.example generation run 100% in your local browser memory with zero backend uploads. You can disable Wi-Fi before pasting."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How does the safe .env.example generator protect production credentials?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "It strips every secret or token while preserving your section comments and ordering, substituting clear placeholder hints like <YOUR_STRIPE_SECRET_KEY> or keeping non-sensitive config values such as NODE_ENV and PORT when explicitly marked safe."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="feedback.css">
+  <style>
+    .visually-hidden:where(:not(:focus-within, :active)) {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      width: 1px !important;
+      height: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
+    }
+    .skip-link:focus-visible {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      z-index: 9999;
+      background: #00f0ff;
+      color: #06080d;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .env-wrap { max-width: 1160px; margin: 0 auto; padding: 34px 16px 64px; }
+    .env-card {
+      background: rgba(13, 19, 34, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 16px;
+      padding: 22px;
+      text-align: left;
+    }
+    .dual-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 18px;
+      margin-top: 22px;
+    }
+    .env-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .env-name-input {
+      background: #050811;
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-family: monospace;
+      font-size: 0.85rem;
+      font-weight: 700;
+      width: 170px;
+    }
+    .f-code {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      background: #050811;
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      font-size: max(0.95rem, 1em);
+      line-height: 1.5;
+      box-sizing: border-box;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      resize: vertical;
+    }
+    .f-code:focus-visible, .env-name-input:focus-visible, button:focus-visible, input:focus-visible {
+      outline: 2px solid #00f0ff;
+      outline-offset: 2px;
+    }
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 16px;
+    }
+    .btn-primary {
+      min-height: 44px;
+      background: linear-gradient(135deg, #00f0ff, #3b82f6);
+      color: #040711;
+      font-weight: 800;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 18px;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+    .btn-secondary {
+      min-height: 44px;
+      background: rgba(255, 255, 255, 0.06);
+      color: #cbd5e1;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-export {
+      background: rgba(16, 185, 129, 0.16);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .kpi-box {
+      background: #060b14;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .kpi-num { font-size: 1.55rem; font-weight: 800; line-height: 1.15; }
+    .kpi-lbl { font-size: 0.76rem; color: #94a3b8; margin-top: 4px; }
+
+    /* Accessible Tabs per Modern Web Guidance */
+    .tablist-scroller {
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.22);
+      margin-bottom: 14px;
+      scroll-snap-type: inline proximity;
+      scroll-padding-inline: 1rem;
+    }
+    [role="tab"] {
+      position: relative;
+      flex: none;
+      scroll-snap-align: start;
+      background: transparent;
+      color: #94a3b8;
+      border: none;
+      padding: 11px 16px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    [role="tab"][aria-selected="true"] {
+      color: #00f0ff;
+    }
+    [role="tab"][aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      border-block-end: 3px solid #00f0ff;
+    }
+    .tab-panels-stack {
+      display: grid;
+    }
+    .tab-panels-stack > [role="tabpanel"] {
+      grid-area: 1 / 1;
+    }
+    .tab-panel-inner {
+      background: #050811;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    /* Filter chips */
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .filter-chip {
+      background: rgba(255, 255, 255, 0.05);
+      color: #cbd5e1;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .filter-chip.active {
+      background: rgba(0, 240, 255, 0.15);
+      color: #00f0ff;
+      border-color: rgba(0, 240, 255, 0.45);
+    }
+
+    /* Responsive Table per Modern Web Guidance */
+    .table-wrapper {
+      overflow: auto;
+      max-inline-size: 100%;
+      max-block-size: min(480px, 75vh);
+      container-type: inline-size;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 10px;
+    }
+    .diff-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.83rem;
+      --label-2: "Status";
+      --label-3: "Source A";
+      --label-4: "Target B";
+      --label-5: "Risk & Notes";
+    }
+    .diff-table caption {
+      text-align: left;
+      padding: 10px 12px;
+      font-size: 0.8rem;
+      color: #94a3b8;
+      background: #070d1a;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+    }
+    .diff-table thead {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 2;
+      background: #0b1324;
+    }
+    .diff-table th, .diff-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+      text-align: left;
+      vertical-align: top;
+    }
+    .diff-table thead th {
+      color: #cbd5e1;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .diff-table tbody th {
+      position: sticky;
+      inset-inline-start: 0;
+      z-index: 1;
+      background: #060b14;
+      color: #f8fafc;
+      font-family: monospace;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .diff-table td.mono {
+      font-family: monospace;
+      color: #cbd5e1;
+      word-break: break-all;
+    }
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .p-miss { background: rgba(245, 158, 11, 0.16); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35); }
+    .p-chg { background: rgba(56, 189, 248, 0.16); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.35); }
+    .p-leak { background: rgba(244, 63, 94, 0.18); color: #fb7185; border: 1px solid rgba(244, 63, 94, 0.45); }
+    .p-ok { background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35); }
+
+    @container (width < 600px) {
+      .diff-table, .diff-table thead, .diff-table tbody, .diff-table tr, .diff-table th, .diff-table td {
+        display: block;
+      }
+      .diff-table thead {
+        display: none;
+      }
+      .diff-table tr {
+        margin-block-end: 0.9rem;
+        border: 1px solid rgba(148, 163, 184, 0.22);
+        border-radius: 8px;
+        overflow: hidden;
+      }
+      .diff-table tbody th {
+        position: sticky;
+        inset-block-start: 0;
+        z-index: 2;
+        background: #0e182d;
+      }
+      .diff-table td:nth-child(2)::before { content: var(--label-2) ": "; font-weight: 700; color: #94a3b8; }
+      .diff-table td:nth-child(3)::before { content: var(--label-3) ": "; font-weight: 700; color: #94a3b8; }
+      .diff-table td:nth-child(4)::before { content: var(--label-4) ": "; font-weight: 700; color: #94a3b8; }
+      .diff-table td:nth-child(5)::before { content: var(--label-5) ": "; font-weight: 700; color: #94a3b8; }
+    }
+
+    pre.code-out {
+      margin: 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.82rem;
+      line-height: 1.55;
+      color: #e2e8f0;
+      white-space: pre-wrap;
+      max-height: 440px;
+      overflow-y: auto;
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
+  <header>
+    <div class="container nav-flex">
+      <a href="index.html" class="brand-link">
+        <div class="brand-logo-symbol">IT</div>
+        <div>
+          <div class="brand-name">IT Solutions Global</div>
+          <span class="brand-sub">NexusShield .env Diff &amp; Sanitizer</span>
+        </div>
+      </a>
+      <div class="nav-actions">
+        <a href="index.html" class="btn-nav">&larr; All Tools</a>
+        <a href="secret-scanner.html" class="btn-nav">Secret Scanner</a>
+        <a href="ci-security-gate-generator.html" class="btn-nav">CI Security Gate</a>
+        <a href="solutions.html" class="btn-nav" style="color:#34d399;border-color:rgba(16,185,129,0.45);font-weight:700;">White-Label &amp; Kits</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="env-wrap">
+    <div style="text-align:center;">
+      <span style="font-size:0.78rem;font-weight:700;padding:4px 12px;border-radius:99px;background:rgba(0,240,255,0.12);color:#00f0ff;border:1px solid rgba(0,240,255,0.35);">
+        100% Client-Side Browser Memory • Zero Server Uploads • 18 Secret Signatures + Shannon Entropy
+      </span>
+      <h1 style="font-size:2.05rem;margin:14px 0 10px;">Safe <code>.env</code> Diff Auditor &amp; <span class="gradient-text"><code>.env.example</code> Sanitizer</span></h1>
+      <p style="color:#94a3b8;max-width:780px;margin:0 auto;line-height:1.6;">
+        Spot missing environment variables across local, staging, and production before deploying. Catch duplicate keys, empty values, and 18 types of live credential leaks—and generate a clean <code>.env.example</code> or Slack-safe redacted diff report.
+      </p>
+    </div>
+
+    <section class="env-card" style="margin-top:22px;" aria-label="Environment File Inputs">
+      <div class="dual-grid" style="margin-top:0;">
+        <div>
+          <div class="env-label-row">
+            <label for="envInputA" style="font-weight:700;font-size:0.9rem;color:#fff;">Source File A</label>
+            <input id="envNameA" type="text" class="env-name-input" value=".env.local" aria-label="Source File A Name">
+          </div>
+          <textarea id="envInputA" rows="11" class="f-code" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="Paste .env.local or .env here..."></textarea>
+        </div>
+
+        <div>
+          <div class="env-label-row">
+            <label for="envInputB" style="font-weight:700;font-size:0.9rem;color:#fff;">Target File B</label>
+            <input id="envNameB" type="text" class="env-name-input" value=".env.production" aria-label="Target File B Name">
+          </div>
+          <textarea id="envInputB" rows="11" class="f-code" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="Paste .env.production or .env.example here..."></textarea>
+        </div>
+      </div>
+
+      <div class="controls-bar">
+        <div style="display:flex;flex-wrap:wrap;gap:10px;">
+          <button type="button" id="runCompareBtn" class="btn-primary">Compare &amp; Sanitize</button>
+          <button type="button" id="loadSampleBtn" class="btn-secondary">Load Sample</button>
+          <button type="button" id="swapInputsBtn" class="btn-secondary">Swap A &harr; B</button>
+          <button type="button" id="wipeMemoryBtn" class="btn-secondary">Wipe Memory</button>
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:0.84rem;color:#cbd5e1;cursor:pointer;">
+          <input type="checkbox" id="maskValuesToggle" checked>
+          Mask secret &amp; config values in Diff Table
+        </label>
+      </div>
+    </section>
+
+    <section class="env-card" style="margin-top:20px;" aria-label="Audit Results and Exports">
+      <div id="envStatus" role="status" aria-live="polite" style="font-size:0.84rem;color:#34d399;margin-bottom:12px;"></div>
+
+      <div class="kpi-row">
+        <div class="kpi-box"><div class="kpi-num" id="kpiTotal" style="color:#f8fafc;">0</div><div class="kpi-lbl">Unique Keys Compared</div></div>
+        <div class="kpi-box"><div class="kpi-num" id="kpiMissB" style="color:#fbbf24;">0</div><div class="kpi-lbl">Missing in B</div></div>
+        <div class="kpi-box"><div class="kpi-num" id="kpiMissA" style="color:#38bdf8;">0</div><div class="kpi-lbl">Missing in A</div></div>
+        <div class="kpi-box"><div class="kpi-num" id="kpiDups" style="color:#c084fc;">0</div><div class="kpi-lbl">Duplicate Keys / Empty</div></div>
+        <div class="kpi-box"><div class="kpi-num" id="kpiLeaks" style="color:#fb7185;">0</div><div class="kpi-lbl">Live Secrets Detected</div></div>
+      </div>
+
+      <div class="tablist-scroller" role="tablist" focusgroup="tablist nomemory" aria-label="Audit output views">
+        <button type="button" role="tab" id="tab-diff" aria-selected="true" focusgroupstart>1. Diff &amp; Key Drift Table</button>
+        <button type="button" role="tab" id="tab-example" aria-selected="false">2. Safe .env.example</button>
+        <button type="button" role="tab" id="tab-leaks" aria-selected="false">3. Secret Leak Audit</button>
+        <button type="button" role="tab" id="tab-report" aria-selected="false">4. Redacted Shareable Diff</button>
+      </div>
+
+      <div class="tab-panels-stack">
+        <div role="tabpanel" id="panel-diff" aria-labelledby="tab-diff">
+          <div class="tab-panel-inner">
+            <div class="filter-row">
+              <div style="display:flex;flex-wrap:wrap;gap:6px;" aria-label="Filter diff rows">
+                <button type="button" class="filter-chip active" data-filter="all">All</button>
+                <button type="button" class="filter-chip" data-filter="missing">Missing Keys</button>
+                <button type="button" class="filter-chip" data-filter="changed">Value Drift</button>
+                <button type="button" class="filter-chip" data-filter="leaks">Secret Leaks</button>
+                <button type="button" class="filter-chip" data-filter="issues">Duplicates / Empty</button>
+              </div>
+              <span style="font-size:0.78rem;color:#94a3b8;">Sticky headers + responsive mobile card stack</span>
+            </div>
+
+            <div tabindex="0" role="region" aria-labelledby="diffTableCaption" class="table-wrapper">
+              <table class="diff-table">
+                <caption id="diffTableCaption">Side-by-side environment key comparison with local secret masking</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Key</th>
+                    <th scope="col">Status</th>
+                    <th scope="col" id="thColA">.env.local</th>
+                    <th scope="col" id="thColB">.env.production</th>
+                    <th scope="col">Risk &amp; Notes</th>
+                  </tr>
+                </thead>
+                <tbody id="diffTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div role="tabpanel" id="panel-example" aria-labelledby="tab-example" hidden="until-found">
+          <div class="tab-panel-inner">
+            <div class="filter-row">
+              <label style="display:flex;align-items:center;gap:8px;font-size:0.84rem;color:#cbd5e1;cursor:pointer;">
+                <input type="checkbox" id="preserveSafeDefaultsToggle" checked>
+                Keep safe non-secret defaults (e.g., PORT, NODE_ENV, LOG_LEVEL, booleans)
+              </label>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" id="copyExampleBtn" class="btn-export">Copy .env.example</button>
+                <button type="button" id="downloadExampleBtn" class="btn-export">Download .env.example</button>
+              </div>
+            </div>
+            <pre id="exampleOutput" class="code-out"></pre>
+          </div>
+        </div>
+
+        <div role="tabpanel" id="panel-leaks" aria-labelledby="tab-leaks" hidden="until-found">
+          <div class="tab-panel-inner">
+            <div class="filter-row">
+              <span style="font-size:0.84rem;color:#cbd5e1;">Detected high-entropy tokens and provider credential signatures across both inputs</span>
+              <button type="button" id="copyLeaksBtn" class="btn-export">Copy Leak Report</button>
+            </div>
+            <pre id="leaksOutput" class="code-out"></pre>
+          </div>
+        </div>
+
+        <div role="tabpanel" id="panel-report" aria-labelledby="tab-report" hidden="until-found">
+          <div class="tab-panel-inner">
+            <div class="filter-row">
+              <span style="font-size:0.84rem;color:#cbd5e1;">Zero-secret Markdown diff report safe for GitHub PRs, Jira, or Slack</span>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" id="copyReportBtn" class="btn-export">Copy Markdown Diff</button>
+                <button type="button" id="downloadReportBtn" class="btn-export">Download .md</button>
+              </div>
+            </div>
+            <pre id="reportOutput" class="code-out"></pre>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:16px;font-size:0.82rem;color:#94a3b8;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+        <span>Need Git history &amp; SARIF CI scanning? <code>pip install it-solutions-suite &amp;&amp; it-solutions shield scan . --sarif results.sarif</code></span>
+        <a href="solutions.html" style="color:#00f0ff;font-weight:700;text-decoration:none;">Upgrade to White-Label / CI Kit &rarr;</a>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+  <script src="whitelabel.js"></script>
+  <script src="feedback.js"></script>
+  <script>
+    // Aligned with NexusShield's 18 deterministic signatures + Shannon entropy detector
+    const ENV_SANITIZER_PATTERNS = [
+      { id: 'SEC-AWS-KEY', name: 'AWS Access Key ID', severity: 'Critical', re: /\b(AKIA[0-9A-Z]{16})\b/ },
+      { id: 'SEC-AWS-SECRET', name: 'AWS Secret Key', severity: 'Critical', re: /\b(?:aws_secret_access_key|aws_secret)\s*[:=]\s*['"]?([A-Za-z0-9/+=]{40})['"]?/i },
+      { id: 'SEC-OPENAI-KEY', name: 'OpenAI API Key', severity: 'Critical', re: /\b(sk-(?:proj-)?[A-Za-z0-9_-]{32,})\b/ },
+      { id: 'SEC-ANTHROPIC-KEY', name: 'Anthropic API Key', severity: 'Critical', re: /\b(sk-ant-[A-Za-z0-9_-]{20,})\b/ },
+      { id: 'SEC-STRIPE-KEY', name: 'Stripe Live Secret Key', severity: 'Critical', re: /\b((?:sk|rk)_live_[0-9a-zA-Z]{24,})\b/ },
+      { id: 'SEC-GITHUB-PAT', name: 'GitHub PAT', severity: 'High', re: /\b(ghp_[0-9a-zA-Z]{36}|github_pat_[0-9a-zA-Z_]{82})\b/ },
+      { id: 'SEC-GITLAB-PAT', name: 'GitLab PAT', severity: 'High', re: /\b(glpat-[0-9a-zA-Z_-]{20,})\b/ },
+      { id: 'SEC-SLACK-TOKEN', name: 'Slack Bot Token', severity: 'High', re: /\b(xoxb-[0-9]{11,13}-[0-9]{11,13}-[a-zA-Z0-9]{24})\b/ },
+      { id: 'SEC-GOOGLE-KEY', name: 'Google API Key', severity: 'High', re: /\b(AIza[0-9A-Za-z-_]{35})\b/ },
+      { id: 'SEC-SENDGRID-KEY', name: 'SendGrid API Key', severity: 'Critical', re: /\b(SG\.[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{16,})\b/ },
+      { id: 'SEC-HUGGINGFACE-TOKEN', name: 'Hugging Face Token', severity: 'High', re: /\b(hf_[A-Za-z0-9]{30,})\b/ },
+      { id: 'SEC-SUPABASE-SECRET', name: 'Supabase Secret Key', severity: 'Critical', re: /\b(sbp_[A-Za-z0-9]{30,}|sb_secret_[A-Za-z0-9_-]{20,})\b/ },
+      { id: 'SEC-GROQ-KEY', name: 'Groq API Key', severity: 'Critical', re: /\b(gsk_[A-Za-z0-9]{40,})\b/ },
+      { id: 'SEC-VERCEL-TOKEN', name: 'Vercel Access Token', severity: 'Critical', re: /\b(vcp_[A-Za-z0-9_-]{20,})\b/ },
+      { id: 'SEC-CLOUDFLARE-TOKEN', name: 'Cloudflare API Token', severity: 'Critical', re: /\b(cfat_[A-Za-z0-9_-]{20,})\b/ },
+      { id: 'SEC-NPM-TOKEN', name: 'npm Access Token', severity: 'Critical', re: /\b(npm_[A-Za-z0-9]{30,})\b/ },
+      { id: 'SEC-DB-URI', name: 'Database URI w/ Password', severity: 'Critical', re: /\b((?:postgres|postgresql|mysql|mongodb(?:\+srv)?|redis):\/\/[^:\s]+:[^@\s]+@[^\s/]+)/i },
+      { id: 'SEC-PRIVATE-KEY', name: 'PEM Private Key', severity: 'Critical', re: /-----BEGIN (?:RSA |EC |OPENSSH |DSA |PGP )?PRIVATE KEY-----/ }
+    ];
+
+    const PLACEHOLDER_RE = /YOUR_|REPLACE_ME|EXAMPLE|CHANGEME|PLACEHOLDER|DUMMY|SAMPLE|00000000|XXXXXX|<YOUR_/i;
+    const SAFE_NON_SECRET_KEY_RE = /^(PORT|HOST|NODE_ENV|APP_ENV|ENVIRONMENT|LOG_LEVEL|DEBUG|TZ|TIMEZONE|REGION|AWS_REGION|APP_NAME|PUBLIC_URL|NEXT_PUBLIC_APP_NAME|ENABLE_[A-Z0-9_]+|FEATURE_[A-Z0-9_]+)$/i;
+    const SENSITIVE_KEY_NAME_RE = /KEY|SECRET|TOKEN|PASS|PWD|AUTH|CREDENTIAL|DSN|URI|CONNECTION|WEBHOOK|SIGNING|SALT|CERT|PRIVATE/i;
+
+    let currentDiffRows = [];
+    let activeFilter = 'all';
+    let lastGenerated = { example: '', leaks: '', report: '' };
+
+    function shannonEntropy(str) {
+      if (!str) return 0;
+      const counts = Object.create(null);
+      for (const ch of str) counts[ch] = (counts[ch] || 0) + 1;
+      let h = 0;
+      for (const ch in counts) {
+        const p = counts[ch] / str.length;
+        h -= p * Math.log2(p);
+      }
+      return Math.round(h * 1000) / 1000;
+    }
+
+    function redactValue(val) {
+      if (!val) return '(empty)';
+      if (PLACEHOLDER_RE.test(val)) return val;
+      if (val.length <= 6) return '***';
+      const p = Math.min(5, Math.floor(val.length / 4));
+      const s = Math.min(4, Math.floor(val.length / 4));
+      return val.slice(0, p) + '...' + val.slice(-s);
+    }
+
+    function stripInlineCommentAndQuotes(rawVal) {
+      const trimmed = rawVal.trim();
+      if (!trimmed) return '';
+      const q = trimmed[0];
+      if ((q === '"' || q === "'") && trimmed.length >= 2) {
+        const endIdx = trimmed.indexOf(q, 1);
+        if (endIdx !== -1) return trimmed.slice(1, endIdx);
+      }
+      const hashIdx = trimmed.search(/\s+#/);
+      return (hashIdx !== -1 ? trimmed.slice(0, hashIdx) : trimmed).trim();
+    }
+
+    function parseEnvText(text, sourceLabel) {
+      const lines = (text || '').split(/\r?\n/);
+      const map = new Map();
+      const order = [];
+      const duplicates = [];
+      const templateLines = [];
+
+      lines.forEach((rawLine, idx) => {
+        const lineNo = idx + 1;
+        const trimmed = rawLine.trim();
+        if (!trimmed || trimmed.startsWith('#')) {
+          templateLines.push({ type: 'comment', raw: rawLine });
+          return;
+        }
+        const match = trimmed.match(/^(?:export\s+)?([A-Za-z_][A-Za-z0-9_.-]*)\s*=\s*(.*)$/);
+        if (!match) {
+          templateLines.push({ type: 'comment', raw: '# [unparsed line ' + lineNo + '] ' + trimmed });
+          return;
+        }
+        const key = match[1];
+        const value = stripInlineCommentAndQuotes(match[2]);
+        const entry = { key, value, line: lineNo, empty: value === '' };
+        if (map.has(key)) {
+          duplicates.push({ key, line: lineNo, firstLine: map.get(key).line, source: sourceLabel });
+        } else {
+          order.push(key);
+        }
+        map.set(key, entry);
+        templateLines.push({ type: 'entry', key, value, line: lineNo });
+      });
+
+      return { map, order, duplicates, templateLines };
+    }
+
+    function detectSecretInEntry(key, value) {
+      if (!value || PLACEHOLDER_RE.test(value)) return null;
+      const fullLine = key + '=' + value;
+      for (const pat of ENV_SANITIZER_PATTERNS) {
+        if (pat.re.test(value) || pat.re.test(fullLine)) {
+          return { ruleId: pat.id, name: pat.name, severity: pat.severity, entropy: shannonEntropy(value) };
+        }
+      }
+      if (value.length >= 20 && !/^https?:\/\/[^:@]+$/i.test(value)) {
+        const h = shannonEntropy(value);
+        if (h >= 4.3 || (SENSITIVE_KEY_NAME_RE.test(key) && h >= 3.7 && value.length >= 24)) {
+          return { ruleId: 'SEC-HIGH-ENTROPY', name: 'High-Entropy Secret Value', severity: 'High', entropy: h };
+        }
+      }
+      return null;
+    }
+
+    function suggestPlaceholder(key, value, preserveDefaults) {
+      if (preserveDefaults && SAFE_NON_SECRET_KEY_RE.test(key) && !detectSecretInEntry(key, value)) {
+        return value || '<' + key + '>';
+      }
+      if (preserveDefaults && /^(true|false)$/i.test(value) && !SENSITIVE_KEY_NAME_RE.test(key)) {
+        return value.toLowerCase();
+      }
+      if (preserveDefaults && /^\d{1,5}$/.test(value) && !SENSITIVE_KEY_NAME_RE.test(key)) {
+        return value;
+      }
+      if (/postgres|mysql|mongo|redis|database_url/i.test(key)) return '<YOUR_' + key.toUpperCase() + '_CONNECTION_URI>';
+      if (/url|endpoint|origin|host/i.test(key) && !SENSITIVE_KEY_NAME_RE.test(key)) return 'https://example.com';
+      if (/email|mail_from/i.test(key)) return 'security@example.com';
+      return '<YOUR_' + key.toUpperCase() + '>';
+    }
+
+    function computeDiffAndRender() {
+      const nameA = document.getElementById('envNameA').value.trim() || '.env.local';
+      const nameB = document.getElementById('envNameB').value.trim() || '.env.production';
+      const textA = document.getElementById('envInputA').value;
+      const textB = document.getElementById('envInputB').value;
+      const maskValues = document.getElementById('maskValuesToggle').checked;
+      const preserveDefaults = document.getElementById('preserveSafeDefaultsToggle').checked;
+
+      document.getElementById('thColA').textContent = nameA;
+      document.getElementById('thColB').textContent = nameB;
+      const tableEl = document.querySelector('.diff-table');
+      tableEl.style.setProperty('--label-3', JSON.stringify(nameA));
+      tableEl.style.setProperty('--label-4', JSON.stringify(nameB));
+
+      const parsedA = parseEnvText(textA, nameA);
+      const parsedB = parseEnvText(textB, nameB);
+
+      const allKeys = Array.from(new Set([...parsedA.order, ...parsedB.order]));
+      let missB = 0;
+      let missA = 0;
+      let dupOrEmpty = parsedA.duplicates.length + parsedB.duplicates.length;
+      const leakList = [];
+
+      const rows = allKeys.map(key => {
+        const a = parsedA.map.get(key);
+        const b = parsedB.map.get(key);
+        const leakA = a ? detectSecretInEntry(key, a.value) : null;
+        const leakB = b ? detectSecretInEntry(key, b.value) : null;
+        const dupA = parsedA.duplicates.filter(d => d.key === key);
+        const dupB = parsedB.duplicates.filter(d => d.key === key);
+
+        if (leakA) leakList.push({ source: nameA, line: a.line, key, redacted: redactValue(a.value), ...leakA });
+        if (leakB) leakList.push({ source: nameB, line: b.line, key, redacted: redactValue(b.value), ...leakB });
+        if (a && a.empty) dupOrEmpty++;
+        if (b && b.empty) dupOrEmpty++;
+
+        let status = 'Match';
+        let category = 'match';
+        if (a && !b) {
+          status = 'Missing in B';
+          category = 'missing';
+          missB++;
+        } else if (!a && b) {
+          status = 'Missing in A';
+          category = 'missing';
+          missA++;
+        } else if (a && b && a.value !== b.value) {
+          status = 'Value Drift';
+          category = 'changed';
+        }
+
+        const notes = [];
+        if (leakA) notes.push(`${nameA} L${a.line}: ${leakA.ruleId} (${leakA.severity}, H=${leakA.entropy})`);
+        if (leakB) notes.push(`${nameB} L${b.line}: ${leakB.ruleId} (${leakB.severity}, H=${leakB.entropy})`);
+        if (a && a.empty) notes.push(`${nameA} empty value`);
+        if (b && b.empty) notes.push(`${nameB} empty value`);
+        if (dupA.length) notes.push(`Duplicate in ${nameA} (lines ${dupA[0].firstLine}, ${dupA.map(d => d.line).join(', ')})`);
+        if (dupB.length) notes.push(`Duplicate in ${nameB} (lines ${dupB[0].firstLine}, ${dupB.map(d => d.line).join(', ')})`);
+
+        const fmtVal = entry => {
+          if (!entry) return '— (missing)';
+          if (entry.empty) return '"" (empty)';
+          if (maskValues || leakA || leakB || SENSITIVE_KEY_NAME_RE.test(key)) {
+            return redactValue(entry.value);
+          }
+          return entry.value;
+        };
+
+        return {
+          key,
+          status,
+          category,
+          valA: fmtVal(a),
+          valB: fmtVal(b),
+          hasLeak: Boolean(leakA || leakB),
+          hasIssue: Boolean((a && a.empty) || (b && b.empty) || dupA.length || dupB.length),
+          notes: notes.join('; ') || 'Clean'
+        };
+      });
+
+      currentDiffRows = rows;
+      renderDiffTable();
+
+      // KPI counters
+      document.getElementById('kpiTotal').textContent = allKeys.length;
+      document.getElementById('kpiMissB').textContent = missB;
+      document.getElementById('kpiMissA').textContent = missA;
+      document.getElementById('kpiDups').textContent = dupOrEmpty;
+      document.getElementById('kpiLeaks').textContent = leakList.length;
+
+      // Safe .env.example generation (preserve A order + comments, append keys only in B)
+      const seenInExample = new Set();
+      const exLines = [
+        `# Safe .env.example generated locally by NexusShield .env Sanitizer`,
+        `# All live secrets stripped; safe defaults preserved where checked.`
+      ];
+      parsedA.templateLines.forEach(item => {
+        if (item.type === 'comment') {
+          exLines.push(item.raw);
+        } else if (!seenInExample.has(item.key)) {
+          seenInExample.add(item.key);
+          exLines.push(`${item.key}=${suggestPlaceholder(item.key, item.value, preserveDefaults)}`);
+        }
+      });
+      const extraB = parsedB.order.filter(k => !seenInExample.has(k));
+      if (extraB.length) {
+        exLines.push('', `# Additional keys found only in ${nameB}`);
+        extraB.forEach(k => {
+          seenInExample.add(k);
+          exLines.push(`${k}=${suggestPlaceholder(k, parsedB.map.get(k).value, preserveDefaults)}`);
+        });
+      }
+      lastGenerated.example = exLines.join('\n');
+      document.getElementById('exampleOutput').textContent = lastGenerated.example;
+
+      // Leak audit output
+      const leakText = leakList.length
+        ? leakList.map((l, i) => `${i + 1}. [${l.severity}] ${l.ruleId} — ${l.name}\n   File: ${l.source}:${l.line} | Key: ${l.key} | Entropy: ${l.entropy} | Preview: ${l.redacted}`).join('\n\n')
+        : '0 live credential leaks detected across both environment files.';
+      lastGenerated.leaks = leakText;
+      document.getElementById('leaksOutput').textContent = leakText;
+
+      // Redacted Shareable Markdown Diff
+      const reportLines = [
+        `# Redacted Environment Diff Report`,
+        `Comparing **${nameA}** vs **${nameB}** (values masked for safe sharing)`,
+        ``,
+        `- **Unique Keys**: ${allKeys.length}`,
+        `- **Missing in ${nameB}**: ${missB}`,
+        `- **Missing in ${nameA}**: ${missA}`,
+        `- **Duplicate / Empty Keys**: ${dupOrEmpty}`,
+        `- **Secret Leaks Flagged**: ${leakList.length}`,
+        ``,
+        `## Key Drift Summary`,
+        ...rows.filter(r => r.category !== 'match' || r.hasLeak || r.hasIssue).map(
+          r => `- \`${r.key}\`: **${r.status}**${r.notes !== 'Clean' ? ' — ' + r.notes : ''}`
+        ),
+        ``,
+        `*Generated 100% locally in browser by IT Solutions Global NexusShield .env Sanitizer*`
+      ];
+      lastGenerated.report = reportLines.join('\n');
+      document.getElementById('reportOutput').textContent = lastGenerated.report;
+
+      document.getElementById('envStatus').textContent =
+        `Compared ${allKeys.length} keys: ${missB} missing in ${nameB}, ${missA} missing in ${nameA}, ${leakList.length} secret leak(s) flagged.`;
+    }
+
+    function renderDiffTable() {
+      const tbody = document.getElementById('diffTableBody');
+      tbody.innerHTML = '';
+      const filtered = currentDiffRows.filter(r => {
+        if (activeFilter === 'missing') return r.category === 'missing';
+        if (activeFilter === 'changed') return r.category === 'changed';
+        if (activeFilter === 'leaks') return r.hasLeak;
+        if (activeFilter === 'issues') return r.hasIssue;
+        return true;
+      });
+
+      if (!filtered.length) {
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = 5;
+        td.textContent = 'No keys match this filter.';
+        td.style.color = '#94a3b8';
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+        return;
+      }
+
+      filtered.forEach(r => {
+        const tr = document.createElement('tr');
+        const th = document.createElement('th');
+        th.scope = 'row';
+        th.textContent = r.key;
+
+        const tdStatus = document.createElement('td');
+        const span = document.createElement('span');
+        span.className = 'pill ' + (r.hasLeak ? 'p-leak' : r.category === 'missing' ? 'p-miss' : r.category === 'changed' ? 'p-chg' : 'p-ok');
+        span.textContent = r.hasLeak ? 'Leak + ' + r.status : r.status;
+        tdStatus.appendChild(span);
+
+        const tdA = document.createElement('td');
+        tdA.className = 'mono';
+        tdA.textContent = r.valA;
+
+        const tdB = document.createElement('td');
+        tdB.className = 'mono';
+        tdB.textContent = r.valB;
+
+        const tdNotes = document.createElement('td');
+        tdNotes.textContent = r.notes;
+        tdNotes.style.color = r.hasLeak ? '#fda4af' : '#94a3b8';
+
+        tr.append(th, tdStatus, tdA, tdB, tdNotes);
+        tbody.appendChild(tr);
+      });
+    }
+
+    // Accessible Tabs Controller (implements ARIA tabs + focusgroup fallback + hidden="until-found")
+    const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+    const panels = Array.from(document.querySelectorAll('[role="tabpanel"]'));
+
+    function selectTab(targetTab, moveFocus) {
+      tabs.forEach((tab, idx) => {
+        const selected = tab === targetTab;
+        tab.setAttribute('aria-selected', String(selected));
+        tab.toggleAttribute('focusgroupstart', selected);
+        tab.tabIndex = selected ? 0 : -1;
+        const panel = panels[idx];
+        if (panel) {
+          if (selected) {
+            panel.removeAttribute('hidden');
+            panel.tabIndex = 0;
+          } else {
+            panel.setAttribute('hidden', 'until-found');
+            panel.removeAttribute('tabindex');
+          }
+        }
+      });
+      targetTab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      if (moveFocus) targetTab.focus();
+    }
+
+    tabs.forEach((tab, idx) => {
+      tab.addEventListener('click', () => selectTab(tab, false));
+      tab.addEventListener('keydown', e => {
+        let nextIdx = idx;
+        if (e.key === 'ArrowRight') nextIdx = (idx + 1) % tabs.length;
+        else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + tabs.length) % tabs.length;
+        else if (e.key === 'Home') nextIdx = 0;
+        else if (e.key === 'End') nextIdx = tabs.length - 1;
+        else return;
+        e.preventDefault();
+        selectTab(tabs[nextIdx], true);
+      });
+    });
+
+    panels.forEach((panel, idx) => {
+      panel.addEventListener('beforematch', () => {
+        if (tabs[idx]) selectTab(tabs[idx], false);
+      });
+    });
+
+    // Filter chips
+    document.querySelectorAll('.filter-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-chip').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeFilter = btn.dataset.filter || 'all';
+        renderDiffTable();
+      });
+    });
+
+    function downloadText(filename, content) {
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function loadSample() {
+      const stripeDemo = 'sk_' + 'live_51TestStripeSampleKey998877665544';
+      const oaDemo = 'sk-' + 'proj-SampleOpenAITokenAbCdEfGhIjKlMnOpQrStUvWx';
+      document.getElementById('envNameA').value = '.env.local';
+      document.getElementById('envNameB').value = '.env.production';
+      document.getElementById('envInputA').value = [
+        '# Core Server',
+        'NODE_ENV=development',
+        'PORT=3000',
+        'DATABASE_URL=postgres://app:dev_secret_99@localhost:5432/appdb',
+        '',
+        '# Payments & AI',
+        'STRIPE_SECRET_KEY=' + stripeDemo,
+        'OPENAI_API_KEY=' + oaDemo,
+        'PORT=3001 # duplicate override',
+        'WEBHOOK_SIGNING_SECRET='
+      ].join('\n');
+
+      document.getElementById('envInputB').value = [
+        '# Core Server',
+        'NODE_ENV=production',
+        'PORT=8080',
+        'DATABASE_URL=postgres://produser:pR0dStrong92!@db.internal:5432/prod',
+        'STRIPE_SECRET_KEY=' + stripeDemo,
+        'SENTRY_DSN=https://public123@o100.ingest.sentry.io/42'
+      ].join('\n');
+      computeDiffAndRender();
+    }
+
+    document.getElementById('runCompareBtn').addEventListener('click', computeDiffAndRender);
+    document.getElementById('loadSampleBtn').addEventListener('click', loadSample);
+    document.getElementById('swapInputsBtn').addEventListener('click', () => {
+      const nA = document.getElementById('envNameA').value;
+      const vA = document.getElementById('envInputA').value;
+      document.getElementById('envNameA').value = document.getElementById('envNameB').value;
+      document.getElementById('envInputA').value = document.getElementById('envInputB').value;
+      document.getElementById('envNameB').value = nA;
+      document.getElementById('envInputB').value = vA;
+      computeDiffAndRender();
+    });
+    document.getElementById('wipeMemoryBtn').addEventListener('click', () => {
+      document.getElementById('envInputA').value = '';
+      document.getElementById('envInputB').value = '';
+      computeDiffAndRender();
+    });
+    document.getElementById('maskValuesToggle').addEventListener('change', computeDiffAndRender);
+    document.getElementById('preserveSafeDefaultsToggle').addEventListener('change', computeDiffAndRender);
+
+    document.getElementById('copyExampleBtn').addEventListener('click', () => {
+      navigator.clipboard.writeText(lastGenerated.example);
+      document.getElementById('envStatus').textContent = 'Copied sanitized .env.example to clipboard.';
+    });
+    document.getElementById('downloadExampleBtn').addEventListener('click', () => downloadText('.env.example', lastGenerated.example));
+    document.getElementById('copyLeaksBtn').addEventListener('click', () => {
+      navigator.clipboard.writeText(lastGenerated.leaks);
+      document.getElementById('envStatus').textContent = 'Copied leak audit summary to clipboard.';
+    });
+    document.getElementById('copyReportBtn').addEventListener('click', () => {
+      navigator.clipboard.writeText(lastGenerated.report);
+      document.getElementById('envStatus').textContent = 'Copied redacted Markdown diff report to clipboard.';
+    });
+    document.getElementById('downloadReportBtn').addEventListener('click', () => downloadText('env-diff-report.md', lastGenerated.report));
+
+    window.addEventListener('DOMContentLoaded', loadSample);
+  </script>
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "7deae0c9b78349ccb96e62cf3c56e747"}'></script>
+</body>
+</html>

@@ -56,6 +56,8 @@
     { "source": "/retainer-schedule-generator", "destination": "/company/growth/portal/retainer-schedule-generator.html" },
     { "source": "/soc2-policy-generator.html", "destination": "/company/growth/portal/soc2-policy-generator.html" },
     { "source": "/soc2-policy-generator", "destination": "/company/growth/portal/soc2-policy-generator.html" },
+    { "source": "/env-diff-sanitizer.html", "destination": "/company/growth/portal/env-diff-sanitizer.html" },
+    { "source": "/env-diff-sanitizer", "destination": "/company/growth/portal/env-diff-sanitizer.html" },
     { "source": "/license-guides.html", "destination": "/company/growth/portal/license-guides.html" },
     { "source": "/license-guides", "destination": "/company/growth/portal/license-guides.html" },
     { "source": "/license/(.*)", "destination": "/company/growth/portal/license/$1.html" },

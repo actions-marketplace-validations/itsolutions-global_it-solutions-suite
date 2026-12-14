@@ -10,7 +10,7 @@
 [![License MIT](https://img.shields.io/badge/License-MIT-amber?style=for-the-badge)](LICENSE)
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-0%20(Pure%20Python%20stdlib)-8b5cf6?style=for-the-badge&logo=python&logoColor=white)](https://github.com/itsolutions-global/it-solutions-suite)
 [![Python Version](https://img.shields.io/badge/Python-3.8%2B-38bdf8?style=for-the-badge&logo=python&logoColor=white)](https://github.com/itsolutions-global/it-solutions-suite)
-[![Tests Passing](https://img.shields.io/badge/Tests-223%20Passing-22c55e?style=for-the-badge&logo=checkmarx&logoColor=white)](https://github.com/itsolutions-global/it-solutions-suite)
+[![Tests Passing](https://img.shields.io/badge/Tests-236%20Passing-22c55e?style=for-the-badge&logo=checkmarx&logoColor=white)](https://github.com/itsolutions-global/it-solutions-suite)
 [![Security Audited](https://img.shields.io/badge/Security-Audited%20%26%20Zero--Leak-00f2fe?style=for-the-badge&logo=shield&logoColor=white)](https://github.com/itsolutions-global/it-solutions-suite)
 
 ---
@@ -34,14 +34,20 @@
 
 ## Use in CI / pre-commit
 
-**GitHub Actions:**
+**GitHub Actions (with optional SARIF upload to GitHub Code Scanning):**
 ```yaml
 - uses: actions/checkout@v4
 - uses: itsolutions-global/it-solutions-suite@v1.1.1
+  if: always()
   with:
     path: '.'
     fail-under: '80'
     check-licenses: 'true'
+    sarif-file: 'nexusshield.sarif'
+- uses: github/codeql-action/upload-sarif@v3
+  if: always()
+  with:
+    sarif_file: 'nexusshield.sarif'
 ```
 
 **pre-commit (`.pre-commit-config.yaml`):**
@@ -136,9 +142,9 @@ it-solutions pulse --omnibar
 ```
 
 ### Step 5: Enforce Codebase Security & Git Pre-Commit Gate
-Scan your repository for leaked AWS keys, OpenAI tokens, Stripe credentials, and unpatched CVEs:
+Scan your repository for leaked AWS keys, OpenAI tokens, Stripe credentials, unpatched CVEs, and optionally export SARIF 2.1.0 for GitHub Code Scanning:
 ```bash
-it-solutions shield scan . --fail-under 85
+it-solutions shield scan . --fail-under 85 --sarif nexusshield.sarif
 ```
 
 ### Step 6: Activate Ambient "Drop-and-Forget" Meeting Ingestion

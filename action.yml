@@ -18,6 +18,10 @@ inputs:
     description: 'Run open-source copyleft license compatibility audit (true/false)'
     required: false
     default: 'true'
+  sarif-file:
+    description: 'Optional output path for SARIF 2.1.0 report (upload with github/codeql-action/upload-sarif)'
+    required: false
+    default: ''
 
 runs:
   using: 'composite'
@@ -33,7 +37,12 @@ runs:
 
     - name: Run NexusShield Secret & CVE Scan
       shell: bash
-      run: it-solutions shield scan "${{ inputs.path }}" --fail-under "${{ inputs.fail-under }}"
+      run: |
+        ARGS=(shield scan "${{ inputs.path }}" --fail-under "${{ inputs.fail-under }}")
+        if [ -n "${{ inputs.sarif-file }}" ]; then
+          ARGS+=(--sarif "${{ inputs.sarif-file }}")
+        fi
+        it-solutions "${ARGS[@]}"
 
     - name: Run NexusShield License Audit
       if: ${{ inputs.check-licenses == 'true' }}

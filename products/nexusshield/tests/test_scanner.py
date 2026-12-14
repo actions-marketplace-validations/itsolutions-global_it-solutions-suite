@@ -17,6 +17,7 @@ if str(BASE_DIR) not in sys.path:
     sys.path.insert(0, str(BASE_DIR))
 
 from nexusshield.dependencies import DependencyScanner
+from nexusshield.sarif import to_sarif
 from nexusshield.scanner import NexusScanner
 from nexusshield.scorer import compute_security_score
 from nexusshield.secrets import SecretScanner, calculate_shannon_entropy, is_placeholder, redact_secret
@@ -271,6 +272,102 @@ class NexusShieldScannerTests(unittest.TestCase):
         req_cves = [f["id"] for f in self.dep_scanner.scan_manifest("requirements.txt", req)]
         self.assertIn("CVE-2024-34351", pkg_cves)
         self.assertIn("CVE-2024-24762", req_cves)
+
+    def test_15_sarif_schema_rule_dedup_and_redaction(self):
+        """Validates SARIF 2.1.0 conversion, rule deduplication, severity mapping, and zero raw-secret leakage."""
+        tok_prefix = "vcp_"
+        tok_a = tok_prefix + "1234567890abcdefghijklmnopqr"
+        tok_b = tok_prefix + "zyxwvutsrqponmlkjihgfedcba98"
+        raw_result = {
+            "findings": [
+                {
+                    "id": "SEC-VERCEL-TOKEN",
+                    "title": "Vercel Access Token",
+                    "severity": "Critical",
+                    "category": "Cloud Credentials",
+                    "type": "secret_leak",
+                    "file": "C:\\repo\\sub\\env_a.py",
+                    "line": 4,
+                    "redacted_secret": redact_secret(tok_a),
+                    "description": "Exposed Vercel access token.",
+                    "remediation": "Revoke token.",
+                },
+                {
+                    "id": "SEC-VERCEL-TOKEN",
+                    "title": "Vercel Access Token",
+                    "severity": "Critical",
+                    "category": "Cloud Credentials",
+                    "type": "secret_leak",
+                    "file": "C:\\repo\\sub\\env_b.py",
+                    "line": 12,
+                    "redacted_secret": redact_secret(tok_b),
+                    "description": "Exposed Vercel access token.",
+                    "remediation": "Revoke token.",
+                },
+                {
+                    "id": "CVE-2024-22195",
+                    "title": "Vulnerable Dependency: jinja2 3.1.2 (CVE-2024-22195)",
+                    "severity": "Medium",
+                    "category": "Known Dependency CVE",
+                    "type": "cve_vulnerability",
+                    "file": "requirements.txt",
+                    "line": 3,
+                    "installed_version": "3.1.2",
+                    "safe_version": "3.1.3",
+                    "description": "XSS via xmlattr filter.",
+                    "remediation": "Upgrade jinja2 to >=3.1.3.",
+                },
+            ]
+        }
+        sarif = to_sarif(raw_result)
+        sarif_text = json.dumps(sarif)
+        self.assertEqual(sarif["version"], "2.1.0")
+        self.assertIn("sarif-2.1.0", sarif["$schema"])
+        self.assertEqual(sarif["runs"][0]["tool"]["driver"]["name"], "NexusShield")
+        # 3 findings across 2 distinct rules -> deduplicated to 2 rules
+        rules = sarif["runs"][0]["tool"]["driver"]["rules"]
+        self.assertEqual(len(rules), 2)
+        results = sarif["runs"][0]["results"]
+        self.assertEqual(len(results), 3)
+        self.assertEqual(results[0]["level"], "error")
+        self.assertEqual(results[2]["level"], "warning")
+        self.assertEqual(results[0]["locations"][0]["physicalLocation"]["artifactLocation"]["uri"], "C:/repo/sub/env_a.py")
+        self.assertEqual(results[0]["locations"][0]["physicalLocation"]["region"]["startLine"], 4)
+        self.assertNotIn(tok_a, sarif_text)
+        self.assertNotIn(tok_b, sarif_text)
+
+    def test_16_cli_scan_sarif_output(self):
+        """Validates `main.py scan --sarif` writes valid SARIF 2.1.0 even when Critical findings cause exit 1."""
+        tok = "cfat_" + "1234567890abcdefghijklmnopqrstuvwxyz1234"
+        with tempfile.TemporaryDirectory() as temp_dir:
+            temp_path = Path(temp_dir)
+            src_dir = temp_path / "app"
+            src_dir.mkdir()
+            (src_dir / "config.py").write_text(f'CF_TOKEN = "{tok}"\n', encoding="utf-8")
+            sarif_out = temp_path / "reports" / "nexus.sarif"
+
+            cmd = [
+                sys.executable,
+                str(BASE_DIR / "main.py"),
+                "scan",
+                str(src_dir),
+                "--sarif",
+                str(sarif_out),
+            ]
+            proc = subprocess.run(cmd, capture_output=True, text=True)
+            self.assertEqual(proc.returncode, 1)
+            self.assertTrue(sarif_out.exists(), "SARIF output file should be written even on failure exit")
+
+            parsed = json.loads(sarif_out.read_text(encoding="utf-8"))
+            self.assertEqual(parsed["version"], "2.1.0")
+            results = parsed["runs"][0]["results"]
+            self.assertEqual(len(results), 1)
+            self.assertEqual(results[0]["ruleId"], "SEC-CLOUDFLARE-TOKEN")
+            self.assertEqual(
+                results[0]["locations"][0]["physicalLocation"]["artifactLocation"]["uri"],
+                "config.py",
+            )
+            self.assertNotIn(tok, sarif_out.read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

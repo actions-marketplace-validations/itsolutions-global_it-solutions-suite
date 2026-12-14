@@ -283,6 +283,52 @@
     }
   };
 
+  // Lightweight, privacy-safe tool-run & export counter (never reads inputs or documents)
+  const _lastEventAt = Object.create(null);
+  function trackToolEvent(action) {
+    try {
+      const tool = (window.location && window.location.pathname) ? window.location.pathname : '/';
+      const key = tool + '|' + action;
+      const now = Date.now();
+      if (_lastEventAt[key] && (now - _lastEventAt[key]) < 2000) return;
+      _lastEventAt[key] = now;
+      const payload = JSON.stringify({ tool, action });
+      if (navigator.sendBeacon) {
+        navigator.sendBeacon('/api/event', new Blob([payload], { type: 'application/json' }));
+      } else {
+        fetch('/api/event', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: payload,
+          keepalive: true
+        }).catch(() => {});
+      }
+    } catch (_) {}
+  }
+
+  document.addEventListener('click', (e) => {
+    const btn = e.target && e.target.closest ? e.target.closest('button, [role="button"]') : null;
+    if (!btn) return;
+    if (btn.closest('#globalFeedbackModal, #floatingFeedbackBtn') || /feedback-/i.test(btn.className || '')) {
+      return;
+    }
+    const label = ((btn.id || '') + ' ' + (btn.textContent || '')).trim();
+    if (!/scan|generate|analyz|calculat|download|export|copy|print|audit|extract|check|diff|sanitize|redline|draft|compare/i.test(label)) {
+      return;
+    }
+    let action = 'run_tool';
+    if (/sample/i.test(label)) {
+      action = 'sample';
+    } else if (/download|export/i.test(label)) {
+      action = 'export_download';
+    } else if (/copy/i.test(label)) {
+      action = 'copy_output';
+    } else if (/print/i.test(label)) {
+      action = 'print_pdf';
+    }
+    trackToolEvent(action);
+  }, { passive: true });
+
   // Inject when DOM is ready
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', injectFloatingWidget);

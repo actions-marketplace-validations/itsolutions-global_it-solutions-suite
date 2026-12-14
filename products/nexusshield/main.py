@@ -151,6 +151,7 @@ def main():
     scan_parser.add_argument("path", help="Path to directory or file to audit")
     scan_parser.add_argument("--json", action="store_true", help="Output raw JSON to stdout")
     scan_parser.add_argument("--output", "-o", help="Write audit report or JSON to specified file path")
+    scan_parser.add_argument("--sarif", help="Write SARIF 2.1.0 report to specified file path (for GitHub Code Scanning)")
     scan_parser.add_argument("--fail-under", type=float, default=0.0, help="Exit with code 1 if score < threshold")
     scan_parser.add_argument("--entropy", type=float, default=4.6, help="Shannon entropy threshold (default: 4.6)")
 
@@ -295,6 +296,17 @@ def main():
                 "findings": findings,
                 **score_data
             }
+
+        # SARIF 2.1.0 output mode
+        if getattr(args, "sarif", None):
+            from nexusshield.sarif import to_sarif
+            base_dir = target.resolve() if target.is_dir() else target.resolve().parent
+            sarif_payload = json.dumps(to_sarif(result, base_dir=base_dir), indent=2)
+            sarif_path = Path(args.sarif)
+            sarif_path.parent.mkdir(parents=True, exist_ok=True)
+            sarif_path.write_text(sarif_payload, encoding="utf-8")
+            if not args.json:
+                print(f"SARIF 2.1.0 report written to {sarif_path}")
 
         # JSON output mode
         if args.json:
