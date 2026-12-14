@@ -21,12 +21,12 @@
     ]
   },
   "latest_sweep": {
-    "timestamp_utc": "2026-12-14T14:36:36.027979+00:00",
-    "web_endpoints_healthy": "38/38",
+    "timestamp_utc": "2026-12-14T17:32:55.512121+00:00",
+    "web_endpoints_healthy": "39/39",
     "web_details": {
       "Portal Hub": {
         "status": 200,
-        "bytes": 52659,
+        "bytes": 52769,
         "healthy": true
       },
       "ClauseGuard (Contracts)": {
@@ -154,6 +154,11 @@
         "bytes": 42409,
         "healthy": true
       },
+      "HTTP Headers & CSP Auditor (SEO)": {
+        "status": 200,
+        "bytes": 35040,
+        "healthy": true
+      },
       "OSS License Guides Hub (pSEO)": {
         "status": 200,
         "bytes": 16681,
@@ -186,7 +191,7 @@
       },
       "Digital White-Label Desk": {
         "status": 200,
-        "bytes": 31123,
+        "bytes": 31439,
         "healthy": true
       },
       "Blink Checkout ($29 Solo)": {
@@ -310,22 +315,6 @@
     }
   },
   "sweep_history": [
-    {
-      "timestamp_utc": "2026-12-04T01:46:42.957030+00:00",
-      "healthy_endpoints": 20,
-      "dev_articles": 6,
-      "dev_reactions": 0,
-      "gh_stars": 0,
-      "revenue_usd": 0.0
-    },
-    {
-      "timestamp_utc": "2026-12-04T07:42:36.986076+00:00",
-      "healthy_endpoints": 20,
-      "dev_articles": 6,
-      "dev_reactions": 0,
-      "gh_stars": 0,
-      "revenue_usd": 0.0
-    },
     {
       "timestamp_utc": "2026-12-04T07:46:11.482012+00:00",
       "healthy_endpoints": 20,
@@ -785,6 +774,22 @@
     {
       "timestamp_utc": "2026-12-14T14:36:36.027979+00:00",
       "healthy_endpoints": 38,
+      "dev_articles": 10,
+      "dev_reactions": 0,
+      "gh_stars": 1,
+      "revenue_usd": 0.0
+    },
+    {
+      "timestamp_utc": "2026-12-14T17:27:57.656968+00:00",
+      "healthy_endpoints": 38,
+      "dev_articles": 10,
+      "dev_reactions": 0,
+      "gh_stars": 1,
+      "revenue_usd": 0.0
+    },
+    {
+      "timestamp_utc": "2026-12-14T17:32:55.512121+00:00",
+      "healthy_endpoints": 39,
       "dev_articles": 10,
       "dev_reactions": 0,
       "gh_stars": 1,

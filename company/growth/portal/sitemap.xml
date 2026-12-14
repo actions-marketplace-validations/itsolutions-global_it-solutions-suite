@@ -121,6 +121,12 @@
     <priority>0.99</priority>
   </url>
   <url>
+    <loc>https://itsolutions-global.vercel.app/csp-security-headers-auditor.html</loc>
+    <lastmod>2026-12-14</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.99</priority>
+  </url>
+  <url>
     <loc>https://itsolutions-global.vercel.app/payment-recovery.html</loc>
     <lastmod>2026-11-26</lastmod>
     <changefreq>daily</changefreq>

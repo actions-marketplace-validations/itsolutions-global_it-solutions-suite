@@ -50,6 +50,7 @@ class TestPortalWebTools(unittest.TestCase):
             "freelance-nonpayment-calculator.html",
             "ci-security-gate-generator.html",
             "env-diff-sanitizer.html",
+            "csp-security-headers-auditor.html",
             "solutions.html",
             "whitelabel.js",
             "styles.css",
@@ -148,6 +149,7 @@ class TestPortalWebTools(unittest.TestCase):
             "/retainer-schedule-generator",
             "/soc2-policy-generator",
             "/env-diff-sanitizer",
+            "/csp-security-headers-auditor",
             "/license-guides",
             "/sbom-guides",
             "/late-pay-guides",
@@ -234,6 +236,7 @@ class TestPortalWebTools(unittest.TestCase):
             ("retainer-schedule-generator.html", "MILESTONE_SPLITS"),
             ("soc2-policy-generator.html", "RBAC_MATRIX"),
             ("env-diff-sanitizer.html", "ENV_SANITIZER_PATTERNS"),
+            ("csp-security-headers-auditor.html", "SECURITY_HEADER_RULES"),
             ("license-guides.html", "LICENSE_GUIDE_INDEX"),
             ("sbom-guides.html", "SBOM_GUIDE_INDEX"),
             ("late-pay-guides.html", "LATEPAY_GUIDE_INDEX"),
@@ -290,6 +293,18 @@ class TestPortalWebTools(unittest.TestCase):
         self.assertNotIn("\u200b", html)
         self.assertIn("7deae0c9b78349ccb96e62cf3c56e747", html)
         self.assertIn("FAQPage", html)
+        self.assertIn('focusgroup="tablist nomemory"', html)
+        self.assertIn('hidden="until-found"', html)
+        self.assertIn("container-type: inline-size", html)
+        self.assertIn("visually-hidden", html)
+
+    def test_16_csp_auditor_rules_and_a11y(self):
+        """Verifies /csp-security-headers-auditor includes OWASP rules, Cloudflare beacon, ARIA tabs, and responsive table."""
+        html = (PORTAL_DIR / "csp-security-headers-auditor.html").read_text(encoding="utf-8")
+        self.assertNotIn("\u200b", html)
+        self.assertIn("7deae0c9b78349ccb96e62cf3c56e747", html)
+        self.assertIn("FAQPage", html)
+        self.assertIn("SECURITY_HEADER_RULES", html)
         self.assertIn('focusgroup="tablist nomemory"', html)
         self.assertIn('hidden="until-found"', html)
         self.assertIn("container-type: inline-size", html)

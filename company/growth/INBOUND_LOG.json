@@ -1,12 +1,12 @@
 {
-  "last_updated_utc": "2026-12-14T14:36:36.027979+00:00",
+  "last_updated_utc": "2026-12-14T17:32:55.512121+00:00",
   "latest_snapshot": {
-    "timestamp_utc": "2026-12-14T14:36:36.027979+00:00",
-    "web_endpoints_healthy": "38/38",
+    "timestamp_utc": "2026-12-14T17:32:55.512121+00:00",
+    "web_endpoints_healthy": "39/39",
     "web_details": {
       "Portal Hub": {
         "status": 200,
-        "bytes": 52659,
+        "bytes": 52769,
         "healthy": true
       },
       "ClauseGuard (Contracts)": {
@@ -134,6 +134,11 @@
         "bytes": 42409,
         "healthy": true
       },
+      "HTTP Headers & CSP Auditor (SEO)": {
+        "status": 200,
+        "bytes": 35040,
+        "healthy": true
+      },
       "OSS License Guides Hub (pSEO)": {
         "status": 200,
         "bytes": 16681,
@@ -166,7 +171,7 @@
       },
       "Digital White-Label Desk": {
         "status": 200,
-        "bytes": 31123,
+        "bytes": 31439,
         "healthy": true
       },
       "Blink Checkout ($29 Solo)": {

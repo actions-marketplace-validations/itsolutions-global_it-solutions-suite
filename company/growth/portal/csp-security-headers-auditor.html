@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Free HTTP Security Headers &amp; CSP Policy Auditor + Generator (Vercel, Nginx, Cloudflare) | 100% Client-Side</title>
+  <meta name="description" content="Audit HTTP response headers, vercel.json, or nginx.conf against OWASP Secure Headers and Content-Security-Policy best practices 100% locally in your browser. Generate hardened CSP & security header configs in 1 click.">
+  <meta name="keywords" content="security headers checker online, CSP generator, Content Security Policy auditor, OWASP secure headers generator, vercel.json security headers, nginx security headers">
+  <meta name="theme-color" content="#06080d">
+  <link rel="canonical" href="https://itsolutions-global.vercel.app/csp-security-headers-auditor">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "NexusShield HTTP Security Headers & CSP Auditor",
+        "url": "https://itsolutions-global.vercel.app/csp-security-headers-auditor",
+        "applicationCategory": "SecurityApplication, DeveloperApplication",
+        "operatingSystem": "All",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Does this HTTP security headers auditor send my configs or URLs to a server?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Header parsing, CSP directive scoring, and Vercel/Nginx/Cloudflare config generation run 100% locally in browser memory with zero network uploads."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Which OWASP HTTP security headers are checked?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "It evaluates Content-Security-Policy (including unsafe-inline, unsafe-eval, object-src, base-uri, and frame-ancestors), Strict-Transport-Security, X-Content-Type-Options, X-Frame-Options, Referrer-Policy, Permissions-Policy, Cross-Origin-Opener-Policy, and server fingerprint leakage."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="feedback.css">
+  <style>
+    .visually-hidden:where(:not(:focus-within, :active)) {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      width: 1px !important;
+      height: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
+    }
+    .skip-link:focus-visible {
+      position: fixed; top: 12px; left: 12px; z-index: 9999;
+      background: #00f0ff; color: #06080d; padding: 10px 16px;
+      border-radius: 8px; font-weight: 700; text-decoration: none;
+    }
+    .csp-wrap { max-width: 1140px; margin: 0 auto; padding: 34px 16px 64px; }
+    .csp-card {
+      background: rgba(13, 19, 34, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 16px;
+      padding: 22px;
+      text-align: left;
+    }
+    .csp-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 18px;
+      margin-top: 22px;
+    }
+    .f-code {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      background: #050811;
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      font-size: max(0.95rem, 1em);
+      line-height: 1.5;
+      box-sizing: border-box;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      resize: vertical;
+    }
+    .f-code:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 2px solid #00f0ff;
+      outline-offset: 2px;
+    }
+    .btn-primary {
+      min-height: 44px;
+      background: linear-gradient(135deg, #00f0ff, #3b82f6);
+      color: #040711;
+      font-weight: 800;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 18px;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+    .btn-secondary {
+      min-height: 44px;
+      background: rgba(255, 255, 255, 0.06);
+      color: #cbd5e1;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-export {
+      background: rgba(16, 185, 129, 0.16);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .kpi-box {
+      background: #060b14;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .kpi-num { font-size: 1.55rem; font-weight: 800; line-height: 1.15; }
+    .kpi-lbl { font-size: 0.76rem; color: #94a3b8; margin-top: 4px; }
+    .opt-list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+    .opt-item { display: flex; align-items: center; gap: 8px; font-size: 0.86rem; color: #cbd5e1; cursor: pointer; }
+
+    /* Accessible Tabs per Modern Web Guidance */
+    .tablist-scroller {
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.22);
+      margin-bottom: 14px;
+      scroll-snap-type: inline proximity;
+      scroll-padding-inline: 1rem;
+    }
+    [role="tab"] {
+      position: relative;
+      flex: none;
+      scroll-snap-align: start;
+      background: transparent;
+      color: #94a3b8;
+      border: none;
+      padding: 11px 16px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    [role="tab"][aria-selected="true"] { color: #00f0ff; }
+    [role="tab"][aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      border-block-end: 3px solid #00f0ff;
+    }
+    .tab-panels-stack { display: grid; }
+    .tab-panels-stack > [role="tabpanel"] { grid-area: 1 / 1; }
+    .tab-panel-inner {
+      background: #050811;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    /* Responsive Table per Modern Web Guidance */
+    .table-wrapper {
+      overflow: auto;
+      max-inline-size: 100%;
+      max-block-size: min(460px, 72vh);
+      container-type: inline-size;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 10px;
+    }
+    .hdr-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.83rem;
+      --label-2: "Status";
+      --label-3: "Detected Value";
+      --label-4: "OWASP Recommendation";
+    }
+    .hdr-table caption {
+      text-align: left;
+      padding: 10px 12px;
+      font-size: 0.8rem;
+      color: #94a3b8;
+      background: #070d1a;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+    }
+    .hdr-table thead {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 2;
+      background: #0b1324;
+    }
+    .hdr-table th, .hdr-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+      text-align: left;
+      vertical-align: top;
+    }
+    .hdr-table thead th {
+      color: #cbd5e1;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .hdr-table tbody th {
+      position: sticky;
+      inset-inline-start: 0;
+      z-index: 1;
+      background: #060b14;
+      color: #f8fafc;
+      font-family: monospace;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .hdr-table td.mono { font-family: monospace; color: #cbd5e1; word-break: break-all; }
+    .pill {
+      display: inline-block; padding: 2px 8px; border-radius: 999px;
+      font-size: 0.72rem; font-weight: 800; white-space: nowrap;
+    }
+    .p-pass { background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35); }
+    .p-warn { background: rgba(245, 158, 11, 0.16); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35); }
+    .p-fail { background: rgba(244, 63, 94, 0.18); color: #fb7185; border: 1px solid rgba(244, 63, 94, 0.45); }
+
+    @container (width < 600px) {
+      .hdr-table, .hdr-table thead, .hdr-table tbody, .hdr-table tr, .hdr-table th, .hdr-table td { display: block; }
+      .hdr-table thead { display: none; }
+      .hdr-table tr {
+        margin-block-end: 0.9rem;
+        border: 1px solid rgba(148, 163, 184, 0.22);
+        border-radius: 8px;
+        overflow: hidden;
+      }
+      .hdr-table tbody th { position: sticky; inset-block-start: 0; z-index: 2; background: #0e182d; }
+      .hdr-table td:nth-child(2)::before { content: var(--label-2) ": "; font-weight: 700; color: #94a3b8; }
+      .hdr-table td:nth-child(3)::before { content: var(--label-3) ": "; font-weight: 700; color: #94a3b8; }
+      .hdr-table td:nth-child(4)::before { content: var(--label-4) ": "; font-weight: 700; color: #94a3b8; }
+    }
+
+    pre.code-out {
+      margin: 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.82rem;
+      line-height: 1.55;
+      color: #e2e8f0;
+      white-space: pre-wrap;
+      max-height: 440px;
+      overflow-y: auto;
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
+  <header>
+    <div class="container nav-flex">
+      <a href="index.html" class="brand-link">
+        <div class="brand-logo-symbol">IT</div>
+        <div>
+          <div class="brand-name">IT Solutions Global</div>
+          <span class="brand-sub">HTTP Security Headers &amp; CSP Auditor</span>
+        </div>
+      </a>
+      <div class="nav-actions">
+        <a href="index.html" class="btn-nav">&larr; All Tools</a>
+        <a href="env-diff-sanitizer.html" class="btn-nav">.env Diff Sanitizer</a>
+        <a href="secret-scanner.html" class="btn-nav">Secret Scanner</a>
+        <a href="solutions.html" class="btn-nav" style="color:#34d399;border-color:rgba(16,185,129,0.45);font-weight:700;">White-Label &amp; Kits</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="csp-wrap">
+    <div style="text-align:center;">
+      <span style="font-size:0.78rem;font-weight:700;padding:4px 12px;border-radius:99px;background:rgba(0,240,255,0.12);color:#00f0ff;border:1px solid rgba(0,240,255,0.35);">
+        OWASP Secure Headers Baseline • 100% Client-Side • Zero Server Uploads
+      </span>
+      <h1 style="font-size:2.05rem;margin:14px 0 10px;">HTTP Security Headers &amp; <span class="gradient-text">CSP Policy Auditor</span></h1>
+      <p style="color:#94a3b8;max-width:780px;margin:0 auto;line-height:1.6;">
+        Paste raw HTTP response headers (<code>curl -I</code>), <code>vercel.json</code>, or Nginx <code>add_header</code> directives. Grade OWASP compliance locally and generate copy-paste hardened configs for Vercel, Nginx, and Cloudflare.
+      </p>
+    </div>
+
+    <div class="csp-grid">
+      <section class="csp-card" aria-label="Paste HTTP Headers">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <label for="hdrInput" style="font-weight:700;font-size:0.92rem;color:#fff;">1. Paste Response Headers or Config</label>
+          <button type="button" id="loadHdrSampleBtn" class="btn-secondary" style="min-height:34px;padding:5px 12px;font-size:0.78rem;">Load Sample Headers</button>
+        </div>
+        <textarea id="hdrInput" rows="11" class="f-code" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="HTTP/2 200&#10;content-security-policy: default-src 'self'&#10;x-content-type-options: nosniff"></textarea>
+        <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;">
+          <button type="button" id="auditHdrBtn" class="btn-primary" style="flex:1;">Audit Headers &amp; CSP</button>
+          <button type="button" id="wipeHdrBtn" class="btn-secondary">Clear</button>
+        </div>
+      </section>
+
+      <section class="csp-card" aria-label="Hardened CSP Options">
+        <h2 style="margin:0 0 8px;font-size:1.05rem;color:#fff;">2. Hardened Policy Generator Options</h2>
+        <p style="font-size:0.83rem;color:#94a3b8;margin:0 0 10px;">Tailor the generated <code>Content-Security-Policy</code> &amp; framing directives to match your stack:</p>
+        <div class="opt-list">
+          <label class="opt-item"><input type="checkbox" id="optStrictCsp" checked> Enforce strict CSP (<code>object-src 'none'</code>, <code>base-uri 'self'</code>)</label>
+          <label class="opt-item"><input type="checkbox" id="optInlineStyle" checked> Allow <code>'unsafe-inline'</code> styles (common for CSS-in-JS / Tailwind)</label>
+          <label class="opt-item"><input type="checkbox" id="optInlineScript"> Allow <code>'unsafe-inline'</code> scripts (not recommended — prefer nonces)</label>
+          <label class="opt-item"><input type="checkbox" id="optFrameEmbed"> Allow same-origin iframe embedding (<code>SAMEORIGIN</code> vs <code>DENY</code>)</label>
+          <label class="opt-item"><input type="checkbox" id="optHstsPreload" checked> Enable 2-year HSTS with <code>includeSubDomains; preload</code></label>
+        </div>
+        <div style="margin-top:14px;">
+          <label for="extraDomains" style="display:block;font-size:0.8rem;font-weight:700;color:#cbd5e1;margin-bottom:4px;">Trusted External Origins (space-separated, optional)</label>
+          <input id="extraDomains" type="text" class="f-code" style="padding:8px 10px;font-size:0.85rem;" value="https://static.cloudflareinsights.com" placeholder="e.g. https://cdn.example.com https://api.stripe.com">
+        </div>
+      </section>
+    </div>
+
+    <section class="csp-card" style="margin-top:20px;" aria-label="Audit Score and Generated Configs">
+      <div id="hdrStatus" role="status" aria-live="polite" style="font-size:0.84rem;color:#34d399;margin-bottom:12px;"></div>
+
+      <div class="kpi-row">
+        <div class="kpi-box"><div class="kpi-num" id="kpiGrade" style="color:#00f0ff;">A</div><div class="kpi-lbl">Security Grade</div></div>
+        <div class="kpi-box"><div class="kpi-num" id="kpiScore" style="color:#f8fafc;">0/100</div><div class="kpi-lbl">OWASP Score</div></div>
+        <div class="kpi-box"><div class="kpi-num" id="kpiPass" style="color:#34d399;">0</div><div class="kpi-lbl">Passed Checks</div></div>
+        <div class="kpi-box"><div class="kpi-num" id="kpiWarn" style="color:#fbbf24;">0</div><div class="kpi-lbl">Warnings / Weak</div></div>
+        <div class="kpi-box"><div class="kpi-num" id="kpiFail" style="color:#fb7185;">0</div><div class="kpi-lbl">Missing / Critical</div></div>
+      </div>
+
+      <div class="tablist-scroller" role="tablist" focusgroup="tablist nomemory" aria-label="Header audit and generator views">
+        <button type="button" role="tab" id="tab-audit" aria-selected="true" focusgroupstart>1. OWASP Header Audit</button>
+        <button type="button" role="tab" id="tab-vercel" aria-selected="false">2. Hardened vercel.json</button>
+        <button type="button" role="tab" id="tab-nginx" aria-selected="false">3. Hardened Nginx</button>
+        <button type="button" role="tab" id="tab-cf" aria-selected="false">4. Cloudflare _headers</button>
+      </div>
+
+      <div class="tab-panels-stack">
+        <div role="tabpanel" id="panel-audit" aria-labelledby="tab-audit">
+          <div class="tab-panel-inner">
+            <div tabindex="0" role="region" aria-labelledby="hdrTableCaption" class="table-wrapper">
+              <table class="hdr-table">
+                <caption id="hdrTableCaption">Evaluated HTTP security headers, CSP directive pitfalls, and remediation rules</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Header / Check</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Detected Value</th>
+                    <th scope="col">OWASP Recommendation</th>
+                  </tr>
+                </thead>
+                <tbody id="hdrTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div role="tabpanel" id="panel-vercel" aria-labelledby="tab-vercel" hidden="until-found">
+          <div class="tab-panel-inner">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+              <span style="font-size:0.84rem;color:#cbd5e1;">Drop-in <code>headers</code> block for <code>vercel.json</code></span>
+              <div style="display:flex;gap:8px;">
+                <button type="button" id="copyVercelBtn" class="btn-export">Copy vercel.json</button>
+                <button type="button" id="downloadVercelBtn" class="btn-export">Download vercel.json</button>
+              </div>
+            </div>
+            <pre id="outVercel" class="code-out"></pre>
+          </div>
+        </div>
+
+        <div role="tabpanel" id="panel-nginx" aria-labelledby="tab-nginx" hidden="until-found">
+          <div class="tab-panel-inner">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+              <span style="font-size:0.84rem;color:#cbd5e1;">Nginx <code>server {}</code> block with <code>always</code> directive</span>
+              <div style="display:flex;gap:8px;">
+                <button type="button" id="copyNginxBtn" class="btn-export">Copy Nginx Block</button>
+                <button type="button" id="downloadNginxBtn" class="btn-export">Download security-headers.conf</button>
+              </div>
+            </div>
+            <pre id="outNginx" class="code-out"></pre>
+          </div>
+        </div>
+
+        <div role="tabpanel" id="panel-cf" aria-labelledby="tab-cf" hidden="until-found">
+          <div class="tab-panel-inner">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+              <span style="font-size:0.84rem;color:#cbd5e1;">Cloudflare Pages / Netlify <code>_headers</code> file</span>
+              <div style="display:flex;gap:8px;">
+                <button type="button" id="copyCfBtn" class="btn-export">Copy _headers</button>
+                <button type="button" id="downloadCfBtn" class="btn-export">Download _headers</button>
+              </div>
+            </div>
+            <pre id="outCf" class="code-out"></pre>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:16px;font-size:0.82rem;color:#94a3b8;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+        <span>Also compare configs safely: <a href="env-diff-sanitizer.html" style="color:#00f0ff;font-weight:700;">.env Diff &amp; Sanitizer</a></span>
+        <a href="solutions.html" style="color:#34d399;font-weight:700;text-decoration:none;">Get CI/CD Security Compliance Kit ($49) &rarr;</a>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+  <script src="whitelabel.js"></script>
+  <script src="feedback.js"></script>
+  <script>
+    const SECURITY_HEADER_RULES = [
+      { id: 'content-security-policy', label: 'Content-Security-Policy', weight: 25 },
+      { id: 'strict-transport-security', label: 'Strict-Transport-Security', weight: 15 },
+      { id: 'x-content-type-options', label: 'X-Content-Type-Options', weight: 12 },
+      { id: 'x-frame-options', label: 'X-Frame-Options', weight: 12 },
+      { id: 'referrer-policy', label: 'Referrer-Policy', weight: 10 },
+      { id: 'permissions-policy', label: 'Permissions-Policy', weight: 10 },
+      { id: 'cross-origin-opener-policy', label: 'Cross-Origin-Opener-Policy', weight: 8 },
+      { id: 'cross-origin-resource-policy', label: 'Cross-Origin-Resource-Policy', weight: 8 }
+    ];
+
+    let generatedOutputs = { vercel: '', nginx: '', cf: '' };
+
+    function parseInputHeaders(raw) {
+      const map = new Map();
+      const text = (raw || '').trim();
+      if (!text) return map;
+
+      // Support vercel.json JSON snippet extraction as well as raw HTTP headers & Nginx add_header
+      if (text.startsWith('{') || text.startsWith('[')) {
+        try {
+          const parsed = JSON.parse(text);
+          const list = Array.isArray(parsed) ? parsed : (parsed.headers || []);
+          list.forEach(block => {
+            if (Array.isArray(block.headers)) {
+              block.headers.forEach(h => {
+                if (h.key) map.set(h.key.toLowerCase().trim(), String(h.value || '').trim());
+              });
+            } else if (block.key && block.value !== undefined) {
+              map.set(block.key.toLowerCase().trim(), String(block.value).trim());
+            }
+          });
+          if (map.size > 0) return map;
+        } catch (_) {}
+      }
+
+      text.split(/\r?\n/).forEach(line => {
+        const clean = line.trim();
+        if (!clean || clean.startsWith('HTTP/') || clean.startsWith('#')) return;
+        const nginxMatch = clean.match(/^add_header\s+([A-Za-z0-9-]+)\s+["']([^"']+)["']/i);
+        if (nginxMatch) {
+          map.set(nginxMatch[1].toLowerCase(), nginxMatch[2].trim());
+          return;
+        }
+        const colonIdx = clean.indexOf(':');
+        if (colonIdx > 0) {
+          const key = clean.slice(0, colonIdx).trim().toLowerCase();
+          const val = clean.slice(colonIdx + 1).trim();
+          map.set(key, val);
+        }
+      });
+      return map;
+    }
+
+    function evaluateHeaders(hdrMap) {
+      const rows = [];
+      let score = 0;
+      let passCnt = 0;
+      let warnCnt = 0;
+      let failCnt = 0;
+
+      function pushCheck(name, status, val, note, pts) {
+        score += pts;
+        if (status === 'PASS') passCnt++;
+        else if (status === 'WARN') warnCnt++;
+        else failCnt++;
+        rows.push({ name, status, val: val || '(missing)', note });
+      }
+
+      const csp = hdrMap.get('content-security-policy');
+      if (!csp) {
+        pushCheck('Content-Security-Policy', 'FAIL', '', 'Add a strict CSP restricting script-src, object-src none, base-uri self, and frame-ancestors.', 0);
+      } else {
+        const pitfalls = [];
+        if (/unsafe-eval/i.test(csp)) pitfalls.push("contains 'unsafe-eval'");
+        if (/unsafe-inline/i.test(csp)) pitfalls.push("contains 'unsafe-inline'");
+        if (/(?:default-src|script-src)\s+[^;]*\*/i.test(csp)) pitfalls.push('contains wildcard *');
+        if (!/object-src\s+[^;]*'none'/i.test(csp)) pitfalls.push("missing object-src 'none'");
+        if (!/base-uri/i.test(csp)) pitfalls.push("missing base-uri 'self'");
+        if (!/frame-ancestors/i.test(csp)) pitfalls.push('missing frame-ancestors');
+        if (pitfalls.length === 0) {
+          pushCheck('Content-Security-Policy', 'PASS', csp, 'Strong directives configured.', 25);
+        } else {
+          const deduction = Math.min(18, pitfalls.length * 4);
+          pushCheck('Content-Security-Policy', 'WARN', csp, 'Harden CSP: ' + pitfalls.join(', ') + '.', Math.max(7, 25 - deduction));
+        }
+      }
+
+      const hsts = hdrMap.get('strict-transport-security');
+      if (!hsts) {
+        pushCheck('Strict-Transport-Security', 'FAIL', '', 'Set max-age=63072000; includeSubDomains; preload to prevent downgrade attacks.', 0);
+      } else {
+        const ageMatch = hsts.match(/max-age=(\d+)/i);
+        const age = ageMatch ? parseInt(ageMatch[1], 10) : 0;
+        if (age >= 31536000 && /includesubdomains/i.test(hsts)) {
+          pushCheck('Strict-Transport-Security', 'PASS', hsts, 'Strong HSTS max-age (>= 1 year) with subdomains.', 15);
+        } else {
+          pushCheck('Strict-Transport-Security', 'WARN', hsts, 'Increase max-age to >= 31536000 and add includeSubDomains.', 8);
+        }
+      }
+
+      const xcto = hdrMap.get('x-content-type-options');
+      if (xcto && /^nosniff$/i.test(xcto)) {
+        pushCheck('X-Content-Type-Options', 'PASS', xcto, 'MIME-type sniffing disabled cleanly.', 12);
+      } else {
+        pushCheck('X-Content-Type-Options', 'FAIL', xcto || '', 'Set exact value "nosniff".', 0);
+      }
+
+      const xfo = hdrMap.get('x-frame-options');
+      if (xfo && /^(deny|sameorigin)$/i.test(xfo)) {
+        pushCheck('X-Frame-Options', 'PASS', xfo, 'Clickjacking protection active.', 12);
+      } else {
+        pushCheck('X-Frame-Options', xfo ? 'WARN' : 'FAIL', xfo || '', 'Use DENY or SAMEORIGIN alongside CSP frame-ancestors.', xfo ? 6 : 0);
+      }
+
+      const ref = hdrMap.get('referrer-policy');
+      if (ref && /(no-referrer|strict-origin-when-cross-origin|same-origin)/i.test(ref)) {
+        pushCheck('Referrer-Policy', 'PASS', ref, 'Cross-origin URL path leakage prevented.', 10);
+      } else {
+        pushCheck('Referrer-Policy', ref ? 'WARN' : 'FAIL', ref || '', 'Recommended: strict-origin-when-cross-origin.', ref ? 5 : 0);
+      }
+
+      const perm = hdrMap.get('permissions-policy');
+      if (perm && /camera=\(\)|microphone=\(\)/i.test(perm)) {
+        pushCheck('Permissions-Policy', 'PASS', perm, 'Sensitive browser hardware APIs restricted.', 10);
+      } else {
+        pushCheck('Permissions-Policy', perm ? 'WARN' : 'FAIL', perm || '', 'Lock unused features: camera=(), microphone=(), geolocation=().', perm ? 5 : 0);
+      }
+
+      const coop = hdrMap.get('cross-origin-opener-policy');
+      if (coop && /same-origin/i.test(coop)) {
+        pushCheck('Cross-Origin-Opener-Policy', 'PASS', coop, 'Browsing context group isolated (Spectre/XS-Leak mitigation).', 8);
+      } else {
+        pushCheck('Cross-Origin-Opener-Policy', 'WARN', coop || '', 'Recommended: same-origin (or same-origin-allow-popups for OAuth).', 0);
+      }
+
+      const corp = hdrMap.get('cross-origin-resource-policy');
+      if (corp && /same-(origin|site)/i.test(corp)) {
+        pushCheck('Cross-Origin-Resource-Policy', 'PASS', corp, 'Cross-origin asset inclusion restricted.', 8);
+      } else {
+        pushCheck('Cross-Origin-Resource-Policy', 'WARN', corp || '', 'Recommended: same-origin or same-site.', 0);
+      }
+
+      ['x-powered-by', 'server', 'x-aspnet-version'].forEach(leak => {
+        if (hdrMap.has(leak)) {
+          warnCnt++;
+          score = Math.max(0, score - 5);
+          rows.push({
+            name: leak + ' (Disclosure)',
+            status: 'WARN',
+            val: hdrMap.get(leak),
+            note: 'Remove or strip framework/server banner headers to reduce reconnaissance surface.'
+          });
+        }
+      });
+
+      const grade = score >= 95 ? 'A+' : score >= 85 ? 'A' : score >= 75 ? 'B' : score >= 60 ? 'C' : score >= 45 ? 'D' : 'F';
+      return { rows, score, grade, passCnt, warnCnt, failCnt };
+    }
+
+    function buildHardenedHeaders() {
+      const strict = document.getElementById('optStrictCsp').checked;
+      const inlineStyle = document.getElementById('optInlineStyle').checked;
+      const inlineScript = document.getElementById('optInlineScript').checked;
+      const sameOriginFrame = document.getElementById('optFrameEmbed').checked;
+      const hstsPreload = document.getElementById('optHstsPreload').checked;
+      const extra = document.getElementById('extraDomains').value.trim().replace(/\s+/g, ' ');
+      const extSuffix = extra ? ' ' + extra : '';
+
+      const cspParts = [
+        "default-src 'self'",
+        `script-src 'self'${inlineScript ? " 'unsafe-inline'" : ''}${extSuffix}`,
+        `style-src 'self'${inlineStyle ? " 'unsafe-inline'" : ''}`,
+        "img-src 'self' data:",
+        "font-src 'self' data:",
+        `connect-src 'self'${extSuffix}`
+      ];
+      if (strict) {
+        cspParts.push("object-src 'none'", "base-uri 'self'", `frame-ancestors ${sameOriginFrame ? "'self'" : "'none'"}`);
+      }
+
+      return [
+        { key: 'Content-Security-Policy', value: cspParts.join('; ') + ';' },
+        { key: 'Strict-Transport-Security', value: hstsPreload ? 'max-age=63072000; includeSubDomains; preload' : 'max-age=31536000; includeSubDomains' },
+        { key: 'X-Content-Type-Options', value: 'nosniff' },
+        { key: 'X-Frame-Options', value: sameOriginFrame ? 'SAMEORIGIN' : 'DENY' },
+        { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+        { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+        { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
+        { key: 'Cross-Origin-Resource-Policy', value: 'same-origin' }
+      ];
+    }
+
+    function runAuditAndRender() {
+      const hdrMap = parseInputHeaders(document.getElementById('hdrInput').value);
+      const res = evaluateHeaders(hdrMap);
+
+      document.getElementById('kpiGrade').textContent = res.grade;
+      document.getElementById('kpiScore').textContent = res.score + '/100';
+      document.getElementById('kpiPass').textContent = res.passCnt;
+      document.getElementById('kpiWarn').textContent = res.warnCnt;
+      document.getElementById('kpiFail').textContent = res.failCnt;
+
+      const tbody = document.getElementById('hdrTableBody');
+      tbody.innerHTML = '';
+      res.rows.forEach(r => {
+        const tr = document.createElement('tr');
+        const th = document.createElement('th');
+        th.scope = 'row';
+        th.textContent = r.name;
+
+        const tdStat = document.createElement('td');
+        const badge = document.createElement('span');
+        badge.className = 'pill ' + (r.status === 'PASS' ? 'p-pass' : r.status === 'WARN' ? 'p-warn' : 'p-fail');
+        badge.textContent = r.status;
+        tdStat.appendChild(badge);
+
+        const tdVal = document.createElement('td');
+        tdVal.className = 'mono';
+        tdVal.textContent = r.val;
+
+        const tdNote = document.createElement('td');
+        tdNote.textContent = r.note;
+        tdNote.style.color = '#cbd5e1';
+
+        tr.append(th, tdStat, tdVal, tdNote);
+        tbody.appendChild(tr);
+      });
+
+      const hardened = buildHardenedHeaders();
+      generatedOutputs.vercel = JSON.stringify({
+        headers: [{ source: '/(.*)', headers: hardened }]
+      }, null, 2);
+      generatedOutputs.nginx = hardened.map(h => `add_header ${h.key} "${h.value}" always;`).join('\n');
+      generatedOutputs.cf = '/*\n' + hardened.map(h => `  ${h.key}: ${h.value}`).join('\n');
+
+      document.getElementById('outVercel').textContent = generatedOutputs.vercel;
+      document.getElementById('outNginx').textContent = generatedOutputs.nginx;
+      document.getElementById('outCf').textContent = generatedOutputs.cf;
+      document.getElementById('hdrStatus').textContent = `Audit complete: Grade ${res.grade} (${res.score}/100) — ${res.passCnt} passed, ${res.warnCnt} warnings, ${res.failCnt} critical/missing.`;
+    }
+
+    // Accessible Tabs Controller
+    const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+    const panels = Array.from(document.querySelectorAll('[role="tabpanel"]'));
+
+    function selectTab(targetTab, moveFocus) {
+      tabs.forEach((tab, idx) => {
+        const selected = tab === targetTab;
+        tab.setAttribute('aria-selected', String(selected));
+        tab.toggleAttribute('focusgroupstart', selected);
+        tab.tabIndex = selected ? 0 : -1;
+        const panel = panels[idx];
+        if (panel) {
+          if (selected) { panel.removeAttribute('hidden'); panel.tabIndex = 0; }
+          else { panel.setAttribute('hidden', 'until-found'); panel.removeAttribute('tabindex'); }
+        }
+      });
+      targetTab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      if (moveFocus) targetTab.focus();
+    }
+
+    tabs.forEach((tab, idx) => {
+      tab.addEventListener('click', () => selectTab(tab, false));
+      tab.addEventListener('keydown', e => {
+        let nextIdx = idx;
+        if (e.key === 'ArrowRight') nextIdx = (idx + 1) % tabs.length;
+        else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + tabs.length) % tabs.length;
+        else if (e.key === 'Home') nextIdx = 0;
+        else if (e.key === 'End') nextIdx = tabs.length - 1;
+        else return;
+        e.preventDefault();
+        selectTab(tabs[nextIdx], true);
+      });
+    });
+
+    panels.forEach((panel, idx) => {
+      panel.addEventListener('beforematch', () => { if (tabs[idx]) selectTab(tabs[idx], false); });
+    });
+
+    function downloadText(filename, content) {
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function loadSampleHeaders() {
+      document.getElementById('hdrInput').value = [
+        'HTTP/2 200',
+        "Content-Security-Policy: default-src * 'unsafe-inline' 'unsafe-eval';",
+        'X-Content-Type-Options: nosniff',
+        'X-Powered-By: Express',
+        'Referrer-Policy: no-referrer-when-downgrade'
+      ].join('\n');
+      runAuditAndRender();
+    }
+
+    document.getElementById('auditHdrBtn').addEventListener('click', runAuditAndRender);
+    document.getElementById('loadHdrSampleBtn').addEventListener('click', loadSampleHeaders);
+    document.getElementById('wipeHdrBtn').addEventListener('click', () => {
+      document.getElementById('hdrInput').value = '';
+      runAuditAndRender();
+    });
+    ['optStrictCsp', 'optInlineStyle', 'optInlineScript', 'optFrameEmbed', 'optHstsPreload'].forEach(id => {
+      document.getElementById(id).addEventListener('change', runAuditAndRender);
+    });
+    document.getElementById('extraDomains').addEventListener('input', runAuditAndRender);
+
+    document.getElementById('copyVercelBtn').addEventListener('click', () => navigator.clipboard.writeText(generatedOutputs.vercel));
+    document.getElementById('downloadVercelBtn').addEventListener('click', () => downloadText('vercel.json', generatedOutputs.vercel));
+    document.getElementById('copyNginxBtn').addEventListener('click', () => navigator.clipboard.writeText(generatedOutputs.nginx));
+    document.getElementById('downloadNginxBtn').addEventListener('click', () => downloadText('security-headers.conf', generatedOutputs.nginx));
+    document.getElementById('copyCfBtn').addEventListener('click', () => navigator.clipboard.writeText(generatedOutputs.cf));
+    document.getElementById('downloadCfBtn').addEventListener('click', () => downloadText('_headers', generatedOutputs.cf));
+
+    window.addEventListener('DOMContentLoaded', loadSampleHeaders);
+  </script>
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "7deae0c9b78349ccb96e62cf3c56e747"}'></script>
+</body>
+</html>

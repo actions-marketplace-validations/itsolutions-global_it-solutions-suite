@@ -58,6 +58,8 @@
     { "source": "/soc2-policy-generator", "destination": "/company/growth/portal/soc2-policy-generator.html" },
     { "source": "/env-diff-sanitizer.html", "destination": "/company/growth/portal/env-diff-sanitizer.html" },
     { "source": "/env-diff-sanitizer", "destination": "/company/growth/portal/env-diff-sanitizer.html" },
+    { "source": "/csp-security-headers-auditor.html", "destination": "/company/growth/portal/csp-security-headers-auditor.html" },
+    { "source": "/csp-security-headers-auditor", "destination": "/company/growth/portal/csp-security-headers-auditor.html" },
     { "source": "/license-guides.html", "destination": "/company/growth/portal/license-guides.html" },
     { "source": "/license-guides", "destination": "/company/growth/portal/license-guides.html" },
     { "source": "/license/(.*)", "destination": "/company/growth/portal/license/$1.html" },
