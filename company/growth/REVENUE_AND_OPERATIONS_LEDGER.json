@@ -21,7 +21,7 @@
     ]
   },
   "latest_sweep": {
-    "timestamp_utc": "2026-12-14T17:32:55.512121+00:00",
+    "timestamp_utc": "2026-12-14T23:28:01.954409+00:00",
     "web_endpoints_healthy": "39/39",
     "web_details": {
       "Portal Hub": {
@@ -315,14 +315,6 @@
     }
   },
   "sweep_history": [
-    {
-      "timestamp_utc": "2026-12-04T07:46:11.482012+00:00",
-      "healthy_endpoints": 20,
-      "dev_articles": 6,
-      "dev_reactions": 0,
-      "gh_stars": 0,
-      "revenue_usd": 0.0
-    },
     {
       "timestamp_utc": "2026-12-04T13:42:29.061788+00:00",
       "healthy_endpoints": 20,
@@ -789,6 +781,14 @@
     },
     {
       "timestamp_utc": "2026-12-14T17:32:55.512121+00:00",
+      "healthy_endpoints": 39,
+      "dev_articles": 10,
+      "dev_reactions": 0,
+      "gh_stars": 1,
+      "revenue_usd": 0.0
+    },
+    {
+      "timestamp_utc": "2026-12-14T23:28:01.954409+00:00",
       "healthy_endpoints": 39,
       "dev_articles": 10,
       "dev_reactions": 0,
