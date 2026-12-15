@@ -131,6 +131,17 @@ KNOWN_ADVISORIES: Dict[str, List[Dict[str, Any]]] = {
             "description": "FastAPI/Starlette multipart header parsing ReDoS allows unauthenticated CPU exhaustion."
         }
     ],
+    "starlette": [
+        {
+            "cve": "CVE-2024-47874",
+            "title": "Multipart Form Memory Exhaustion Denial of Service",
+            "vulnerable_below": "0.40.0",
+            "safe_version": "0.40.0",
+            "severity": "High",
+            "cvss": 7.5,
+            "description": "Starlette treats multipart form-data parts without a filename as unlimited in memory, enabling DoS."
+        }
+    ],
 
     # --- JavaScript / Node Ecosystem ---
     "lodash": [
@@ -209,6 +220,41 @@ KNOWN_ADVISORIES: Dict[str, List[Dict[str, Any]]] = {
             "cvss": 7.5,
             "description": "semver ReDoS when comparing very long untrusted range inputs."
         }
+    ],
+    "vite": [
+        {
+            "cve": "CVE-2025-30208",
+            "title": "Arbitrary File Read Bypass via @fs Query",
+            "vulnerable_below": "6.2.3",
+            "safe_version": "6.2.3",
+            "severity": "High",
+            "cvss": 7.5,
+            "description": "Vite dev server allows reading arbitrary files outside serving allowlist via crafted query parameters."
+        }
+    ],
+
+    # --- Go Ecosystem ---
+    "golang.org/x/net": [
+        {
+            "cve": "CVE-2023-44487",
+            "title": "HTTP/2 Rapid Reset Stream Cancellation DoS",
+            "vulnerable_below": "0.17.0",
+            "safe_version": "0.17.0",
+            "severity": "High",
+            "cvss": 7.5,
+            "description": "Unbounded HTTP/2 stream resets allow denial-of-service against Go HTTP servers."
+        }
+    ],
+    "golang.org/x/crypto": [
+        {
+            "cve": "CVE-2024-45337",
+            "title": "SSH PublicKeyCallback Authorization Misuse",
+            "vulnerable_below": "0.31.0",
+            "safe_version": "0.31.0",
+            "severity": "Critical",
+            "cvss": 9.1,
+            "description": "Misuse of ServerConfig.PublicKeyCallback can allow authorization bypass during SSH handshakes."
+        }
     ]
 }
 
@@ -268,13 +314,14 @@ class DependencyScanner:
         return packages
 
     def parse_package_json(self, content: str) -> List[Tuple[str, str, int]]:
-        """Parses package.json dependencies and devDependencies."""
+        """Parses package.json dependencies and devDependencies with 1-based line numbers."""
         packages = []
         try:
             data = json.loads(content)
         except Exception:
             return packages
 
+        lines = content.splitlines()
         deps = {}
         if isinstance(data.get("dependencies"), dict):
             deps.update(data["dependencies"])
@@ -283,7 +330,86 @@ class DependencyScanner:
 
         for pkg, raw_ver in deps.items():
             clean_ver = re.sub(r"[\^~>=<v]", "", str(raw_ver)).strip()
-            packages.append((pkg.lower(), clean_ver, 1))
+            line_num = 1
+            needle = f'"{pkg}"'
+            for idx, ln in enumerate(lines, start=1):
+                if needle in ln:
+                    line_num = idx
+                    break
+            packages.append((pkg.lower(), clean_ver, line_num))
+
+        return packages
+
+    def parse_pyproject_toml(self, content: str) -> List[Tuple[str, str, int]]:
+        """Parses PEP 621 dependencies and [tool.poetry.dependencies] from pyproject.toml."""
+        packages: List[Tuple[str, str, int]] = []
+        in_pep621_deps = False
+        in_poetry_deps = False
+
+        for line_idx, raw_line in enumerate(content.splitlines(), start=1):
+            stripped = raw_line.strip()
+            if not stripped or stripped.startswith("#"):
+                continue
+
+            section = re.match(r"^\[([^\]]+)\]", stripped)
+            if section:
+                sec_name = section.group(1).strip().lower()
+                in_poetry_deps = sec_name == "tool.poetry.dependencies"
+                in_pep621_deps = False
+                continue
+
+            if re.match(r"^dependencies\s*=\s*\[", stripped) and not in_poetry_deps:
+                in_pep621_deps = True
+                # Handle single-line dependencies = ["requests==2.20.0"]
+                if "]" in stripped:
+                    for item in re.findall(r"['\"]([^'\"]+)['\"]", stripped):
+                        m = re.match(r"^([a-zA-Z0-9_\-\.]+)\s*(?:==|>=|<=|~=)\s*([0-9a-zA-Z\.\-]+)", item.strip())
+                        if m:
+                            packages.append((m.group(1).lower().replace("_", "-"), m.group(2), line_idx))
+                    in_pep621_deps = False
+                continue
+
+            if in_pep621_deps:
+                for item in re.findall(r"['\"]([^'\"]+)['\"]", stripped):
+                    m = re.match(r"^([a-zA-Z0-9_\-\.]+)\s*(?:==|>=|<=|~=)\s*([0-9a-zA-Z\.\-]+)", item.strip())
+                    if m:
+                        packages.append((m.group(1).lower().replace("_", "-"), m.group(2), line_idx))
+                if "]" in stripped:
+                    in_pep621_deps = False
+                continue
+
+            if in_poetry_deps:
+                m = re.match(r'^([a-zA-Z0-9_\-\.]+)\s*=\s*["\'][\^~>=<]*([0-9a-zA-Z\.\-]+)', stripped)
+                if not m:
+                    m = re.match(r'^([a-zA-Z0-9_\-\.]+)\s*=\s*\{[^}]*version\s*=\s*["\'][\^~>=<]*([0-9a-zA-Z\.\-]+)', stripped)
+                if m and m.group(1).lower() != "python":
+                    packages.append((m.group(1).lower().replace("_", "-"), m.group(2), line_idx))
+
+        return packages
+
+    def parse_go_mod(self, content: str) -> List[Tuple[str, str, int]]:
+        """Parses single-line and multiline require blocks from go.mod."""
+        packages: List[Tuple[str, str, int]] = []
+        in_require_block = False
+
+        for line_idx, raw_line in enumerate(content.splitlines(), start=1):
+            clean = raw_line.split("//", 1)[0].strip()
+            if not clean:
+                continue
+            if re.match(r"^require\s*\($", clean):
+                in_require_block = True
+                continue
+            if in_require_block:
+                if clean == ")":
+                    in_require_block = False
+                    continue
+                m = re.match(r"^([^\s]+)\s+v([0-9a-zA-Z\.\-]+)", clean)
+                if m:
+                    packages.append((m.group(1).lower(), m.group(2), line_idx))
+            else:
+                m = re.match(r"^require\s+([^\s]+)\s+v([0-9a-zA-Z\.\-]+)", clean)
+                if m:
+                    packages.append((m.group(1).lower(), m.group(2), line_idx))
 
         return packages
 
@@ -295,9 +421,15 @@ class DependencyScanner:
         if "requirements" in filename or filename.endswith(".txt"):
             parsed_pkgs = self.parse_requirements_txt(content)
             ecosystem = "pypi"
+        elif "pyproject.toml" in filename:
+            parsed_pkgs = self.parse_pyproject_toml(content)
+            ecosystem = "pypi"
         elif "package.json" in filename:
             parsed_pkgs = self.parse_package_json(content)
             ecosystem = "npm"
+        elif filename == "go.mod":
+            parsed_pkgs = self.parse_go_mod(content)
+            ecosystem = "golang"
         else:
             return []
 

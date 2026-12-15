@@ -29,6 +29,15 @@ IGNORED_EXTENSIONS: Set[str] = {
 }
 
 
+SUPPORTED_MANIFEST_NAMES = ("requirements.txt", "package.json", "pyproject.toml", "go.mod")
+
+
+def is_supported_manifest(filename: str) -> bool:
+    """Returns True if the filename is a supported dependency manifest."""
+    low = filename.lower().replace("\\", "/").split("/")[-1]
+    return low in SUPPORTED_MANIFEST_NAMES or (low.endswith(".txt") and "requirements" in low)
+
+
 class NexusScanner:
     """Enterprise-grade local-first code security and vulnerability scanner."""
 
@@ -57,7 +66,7 @@ class NexusScanner:
         findings = []
 
         # 1. Dependency manifest scanning
-        if filename in ("requirements.txt", "package.json") or filename.endswith(".txt") and "requirements" in filename:
+        if is_supported_manifest(filename):
             dep_findings = self.dep_scanner.scan_manifest(str(p), content)
             findings.extend(dep_findings)
 
@@ -72,7 +81,7 @@ class NexusScanner:
         start_time = time.time()
         findings = []
 
-        if filename.endswith("requirements.txt") or filename.endswith("package.json"):
+        if is_supported_manifest(filename):
             dep_findings = self.dep_scanner.scan_manifest(filename, content)
             findings.extend(dep_findings)
 
@@ -156,7 +165,7 @@ class NexusScanner:
                 filename = p.name.lower()
 
                 # Dependency manifest check
-                if filename in ("requirements.txt", "package.json") or (filename.endswith(".txt") and "requirements" in filename):
+                if is_supported_manifest(filename):
                     all_findings.extend(self.dep_scanner.scan_manifest(rel_path, content))
 
                 # Secret scanning
