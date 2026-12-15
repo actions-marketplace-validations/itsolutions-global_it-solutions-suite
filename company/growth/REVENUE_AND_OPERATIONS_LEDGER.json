@@ -21,17 +21,17 @@
     ]
   },
   "latest_sweep": {
-    "timestamp_utc": "2026-12-15T17:33:38.079074+00:00",
+    "timestamp_utc": "2026-12-15T17:47:36.517609+00:00",
     "web_endpoints_healthy": "39/39",
     "web_details": {
       "Portal Hub": {
         "status": 200,
-        "bytes": 52769,
+        "bytes": 55245,
         "healthy": true
       },
       "ClauseGuard (Contracts)": {
         "status": 200,
-        "bytes": 61963,
+        "bytes": 62583,
         "healthy": true
       },
       "DocuPulse (Invoices)": {
@@ -151,12 +151,12 @@
       },
       ".env Diff & Safe Sanitizer (SEO)": {
         "status": 200,
-        "bytes": 42409,
+        "bytes": 45121,
         "healthy": true
       },
       "HTTP Headers & CSP Auditor (SEO)": {
         "status": 200,
-        "bytes": 35040,
+        "bytes": 37520,
         "healthy": true
       },
       "OSS License Guides Hub (pSEO)": {
@@ -322,14 +322,6 @@
     }
   },
   "sweep_history": [
-    {
-      "timestamp_utc": "2026-12-05T01:45:51.622626+00:00",
-      "healthy_endpoints": 22,
-      "dev_articles": 6,
-      "dev_reactions": 0,
-      "gh_stars": 0,
-      "revenue_usd": 0.0
-    },
     {
       "timestamp_utc": "2026-12-05T07:42:27.279738+00:00",
       "healthy_endpoints": 22,
@@ -796,6 +788,14 @@
     },
     {
       "timestamp_utc": "2026-12-15T17:33:38.079074+00:00",
+      "healthy_endpoints": 39,
+      "dev_articles": 11,
+      "dev_reactions": 0,
+      "gh_stars": 1,
+      "revenue_usd": 0.0
+    },
+    {
+      "timestamp_utc": "2026-12-15T17:47:36.517609+00:00",
       "healthy_endpoints": 39,
       "dev_articles": 11,
       "dev_reactions": 0,

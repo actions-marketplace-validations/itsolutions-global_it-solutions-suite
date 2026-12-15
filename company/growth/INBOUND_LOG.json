@@ -1,17 +1,17 @@
 {
-  "last_updated_utc": "2026-12-15T17:33:38.079074+00:00",
+  "last_updated_utc": "2026-12-15T17:47:36.517609+00:00",
   "latest_snapshot": {
-    "timestamp_utc": "2026-12-15T17:33:38.079074+00:00",
+    "timestamp_utc": "2026-12-15T17:47:36.517609+00:00",
     "web_endpoints_healthy": "39/39",
     "web_details": {
       "Portal Hub": {
         "status": 200,
-        "bytes": 52769,
+        "bytes": 55245,
         "healthy": true
       },
       "ClauseGuard (Contracts)": {
         "status": 200,
-        "bytes": 61963,
+        "bytes": 62583,
         "healthy": true
       },
       "DocuPulse (Invoices)": {
@@ -131,12 +131,12 @@
       },
       ".env Diff & Safe Sanitizer (SEO)": {
         "status": 200,
-        "bytes": 42409,
+        "bytes": 45121,
         "healthy": true
       },
       "HTTP Headers & CSP Auditor (SEO)": {
         "status": 200,
-        "bytes": 35040,
+        "bytes": 37520,
         "healthy": true
       },
       "OSS License Guides Hub (pSEO)": {
