@@ -15,20 +15,19 @@
 
 ---
 
-```
-  ___ _____   ____   ___  _    _   _ _____ ___ ___  _   _ ____  
- |_ _|_   _| / ___| / _ \| |  | | | |_   _|_ _/ _ \| \ | / ___| 
-  | |  | |   \___ \| | | | |  | | | | | |  | | | | |  \| \___ \ 
-  | |  | |    ___) | |_| | |__| |_| | | |  | | |_| | |\  |___) |
- |___| |_|   |____/ \___/|_____\___/  |_| |___\___/|_| \_|____/ 
-                                                                
-     ====================================================
-      THE CORPORATE TRIAD: ACTION • DEFENSE • PERCEPTION
-     ====================================================
-```
+**Zero-upload browser security & legal tools + zero-dependency Python 3 stdlib CLI (`pip install it-solutions-suite`).** Inspect `.env` secrets, HTTP CSP headers, CycloneDX SBOMs, SARIF 2.1.0 security scans, and contracts locally—with zero account walls and zero server uploads.
 
-> **Company Motto**: *"Serve humanity by solving real problems with uncompromising utility; earn deep trust and habituation before asking for reward."*  
-> **Official Web Suite**: [https://itsolutions-global.vercel.app](https://itsolutions-global.vercel.app) • **HF Mirror**: [https://itsolutions-global-it-solutions-suite.static.hf.space](https://itsolutions-global-it-solutions-suite.static.hf.space)
+> **Web Studio:** [https://itsolutions-global.vercel.app](https://itsolutions-global.vercel.app) • **HF Mirror:** [https://itsolutions-global-it-solutions-suite.static.hf.space](https://itsolutions-global-it-solutions-suite.static.hf.space)
+
+### Instant Zero-Upload Browser Tools (Try in 5 Seconds)
+
+| Tool | What It Solves Locally (Disconnect Wi-Fi to Verify) | Direct Link |
+| :--- | :--- | :--- |
+| **⚡ .env Diff & Secret Sanitizer** | Compare `.env.local` vs `.env.production`, flag 18 leaked secret types via Shannon entropy, and generate clean `.env.example` + Slack-safe redacted diffs | [Open .env Diff Sanitizer](https://itsolutions-global.vercel.app/env-diff-sanitizer) |
+| **🛡️ HTTP Headers & CSP Auditor** | Audit `curl -I`, `vercel.json`, or Nginx headers against OWASP Secure Headers and export hardened configs | [Open CSP Auditor](https://itsolutions-global.vercel.app/csp-security-headers-auditor) |
+| **⚖️ Contract & NDA Risk Scanner** | Flag uncapped liability, IP grabs, auto-renewal, unilateral pricing, and forced arbitration clauses with copyable redlines | [Open Contract Scanner](https://itsolutions-global.vercel.app/contract-scanner) |
+| **🔒 Secret & Log Sanitizer** | Redact leaked AWS, OpenAI, Stripe, GitHub, Vercel, Cloudflare, npm, and DB keys from logs/JSON before sharing | [Open Secret Scanner](https://itsolutions-global.vercel.app/secret-scanner) |
+| **📦 CycloneDX SBOM & License Gate** | Convert `package.json`, `requirements.txt`, `pyproject.toml`, `go.mod`, or `Cargo.toml` to CycloneDX v1.5 JSON + flag AGPL/GPL risks | [Open SBOM Studio](https://itsolutions-global.vercel.app/sbom-generator) |
 
 ---
 
@@ -254,25 +253,17 @@ Stop leaked AWS keys, OpenAI tokens, and vulnerable dependencies before they ent
 
 ## 🧪 Comprehensive Verification & Test Suite
 
-All 94 automated unit, integration, and concurrency tests pass with 100% success in under **3.5 seconds**:
+All **242** automated unit, integration, and browser-tool tests across 8 product suites pass with zero external dependencies:
 
-```powershell
-# Run full suite across all products
-python -m unittest discover products/corepulse/tests -v
-python -m unittest discover products/nexusshield/tests -v
-python -m unittest discover products/echostream/tests -v
-python -m unittest discover products/tests -v
-```
-
-```
-======================================================================
-TEST SUITE SUMMARY:
-  • corepulse (API, WAL Concurrency, Omnibar, Security):  47 / 47 PASSED
-  • nexusshield (Shannon Entropy, CVEs, Pre-Commit):      11 / 11 PASSED
-  • echostream (VoiceGuard DLP, Semantic Parser, Drops):  25 / 25 PASSED
-  • unified cli harness (Multi-product orchestration):    11 / 11 PASSED
-TOTAL: 94 / 94 TESTS PASSED (100% Success Rate)
-======================================================================
+```bash
+python -m unittest discover -s products/clauseguard/tests -p "test_*.py"   # 10 tests
+python -m unittest discover -s products/corepulse/tests -p "test_*.py"     # 102 tests
+python -m unittest discover -s products/docupulse/tests -p "test_*.py"     # 10 tests
+python -m unittest discover -s products/echostream/tests -p "test_*.py"    # 24 tests
+python -m unittest discover -s products/nexusbridge/tests -p "test_*.py"   # 35 tests
+python -m unittest discover -s products/nexusshield/tests -p "test_*.py"   # 25 tests
+python -m unittest discover -s products/portal/tests -p "test_*.py"        # 16 tests
+python -m unittest discover -s products/tests -p "test_*.py"               # 20 tests
 ```
 
 ---
@@ -305,11 +296,10 @@ it-solutions/
 
 ---
 
-## 🔒 Privacy & Zero-Cloud Telemetry Guarantee
+## 🔒 Privacy & Local-First Compute Guarantee
 
-Every product in this repository is built on a strict privacy pledge:
-- **Zero Remote Telemetry**: No analytics beacons, no tracking pixels, no user tracking.
-- **Local Compute Only**: Text parsing, secret detection, and habit tracking execute 100% on your machine.
+- **Zero CLI Telemetry**: The Python CLI (`pip install it-solutions-suite`) never opens outbound telemetry sockets or sends tracking pings.
+- **Zero Input Uploads (Browser Tools)**: `.env` files, HTTP headers, invoices, and contracts stay 100% in browser memory (the web portal uses only cookieless Cloudflare Web Analytics pageview counts—never your inputs).
 - **Your Data Remains Yours**: Local SQLite database files (`corepulse.sqlite3`) stay strictly on your local disk.
 
 ---

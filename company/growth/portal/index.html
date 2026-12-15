@@ -61,13 +61,13 @@
       </div>
 
       <div class="nav-actions">
-        <a href="contract-scanner.html" class="btn-nav">ClauseGuard</a>
-        <a href="invoice-extractor.html" class="btn-nav">DocuPulse</a>
-        <a href="meeting-followup.html" class="btn-nav">EchoStream</a>
-        <a href="payment-recovery.html" class="btn-nav" style="color:#fbbf24;">ClaimForge</a>
-        <a href="compliance-dossier.html" class="btn-nav" style="color:#38bdf8;">ComplianceForge</a>
-        <a href="scope-shield.html" class="btn-nav" style="color:#c084fc;">ScopeShield</a>
-        <a href="solutions.html" class="btn-nav" style="border-color:rgba(16,185,129,0.5);color:#34d399;font-weight:700;">💼 B2B &amp; White-Label</a>
+        <a href="env-diff-sanitizer.html" class="btn-nav" style="color:#00f0ff;font-weight:700;">.env Diff</a>
+        <a href="csp-security-headers-auditor.html" class="btn-nav" style="color:#38bdf8;font-weight:700;">CSP Auditor</a>
+        <a href="contract-scanner.html" class="btn-nav">Contracts</a>
+        <a href="secret-scanner.html" class="btn-nav">Secrets</a>
+        <a href="sbom-generator.html" class="btn-nav">SBOM</a>
+        <a href="payment-recovery.html" class="btn-nav" style="color:#fbbf24;">Late-Pay</a>
+        <a href="solutions.html" class="btn-nav" style="border-color:rgba(16,185,129,0.5);color:#34d399;font-weight:700;">White-Label &amp; Kits</a>
       </div>
     </div>
   </header>
@@ -95,13 +95,25 @@
       </div>
 
       <h1>
-        The Autonomous Enterprise Triad<br>
-        <span class="gradient-text">Perception. Action. Defense.</span>
+        Free, 100% In-Browser Security &amp; Legal Tools<br>
+        <span class="gradient-text">Zero Uploads. Zero Sign-Up.</span>
       </h1>
 
       <p class="hero-desc">
-        Eliminate the 40% cognitive drudgery tax and shield software supply chains. Three autonomous, zero-dependency engines operating in seamless local-first unison.
+        Audit <code>.env</code> secrets, HTTP CSP security headers, NDAs, invoices, and SBOMs privately inside your browser—disconnect Wi-Fi to verify. Zero-dependency MIT Python CLI included.
       </p>
+
+      <div style="display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin:0 auto 28px;">
+        <a href="env-diff-sanitizer.html" style="text-decoration:none;background:linear-gradient(135deg,#00f0ff,#3b82f6);color:#040711;font-weight:800;border-radius:10px;padding:13px 20px;font-size:0.95rem;">
+          ⚡ .env Diff &amp; Secret Sanitizer
+        </a>
+        <a href="csp-security-headers-auditor.html" style="text-decoration:none;background:rgba(56,189,248,0.16);color:#38bdf8;border:1px solid rgba(56,189,248,0.45);font-weight:700;border-radius:10px;padding:13px 18px;font-size:0.95rem;">
+          🛡️ HTTP Headers &amp; CSP Auditor
+        </a>
+        <a href="contract-scanner.html" style="text-decoration:none;background:rgba(16,185,129,0.14);color:#34d399;border:1px solid rgba(16,185,129,0.45);font-weight:700;border-radius:10px;padding:13px 18px;font-size:0.95rem;">
+          ⚖️ Contract &amp; NDA Risk Scanner
+        </a>
+      </div>
 
       <!-- 1-Click Terminal Command Box -->
       <div class="terminal-box">
@@ -127,7 +139,7 @@
       <!-- Animated Metric Counters Row -->
       <div class="metrics-row">
         <div class="metric-box">
-          <div class="metric-number" id="metricTests">175/175</div>
+          <div class="metric-number" id="metricTests">242/242</div>
           <div class="metric-label">Automated Tests Passed</div>
         </div>
         <div class="metric-box">
@@ -153,8 +165,18 @@
       <h2 class="section-headline">Use Our Engines Instantly in Your Browser</h2>
       <p class="section-subtext">No Python, terminal, or signup needed. Every engine below runs 100% privately inside your browser tab—zero data ever leaves your device.</p>
 
-      <!-- 6-Engine Direct Launch Grid -->
+      <!-- Featured + 6-Engine Direct Launch Grid -->
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px;margin-bottom:32px;text-align:left;">
+        <a href="env-diff-sanitizer.html" style="text-decoration:none;background:rgba(13,19,34,0.94);border:1px solid rgba(0,240,255,0.5);border-radius:14px;padding:18px;display:block;">
+          <div style="font-size:0.74rem;font-weight:800;color:#00f0ff;margin-bottom:4px;">MOST POPULAR • DEVSECOPS</div>
+          <div style="font-size:1.1rem;font-weight:800;color:#fff;margin-bottom:6px;">⚡ Safe .env Diff &amp; .env.example Sanitizer</div>
+          <div style="font-size:0.83rem;color:#94a3b8;line-height:1.5;">Compare local vs. prod .env files, catch 18 leaked secret types via Shannon entropy, and generate clean .env.example &amp; redacted Slack diffs offline.</div>
+        </a>
+        <a href="csp-security-headers-auditor.html" style="text-decoration:none;background:rgba(13,19,34,0.94);border:1px solid rgba(56,189,248,0.5);border-radius:14px;padding:18px;display:block;">
+          <div style="font-size:0.74rem;font-weight:800;color:#38bdf8;margin-bottom:4px;">NEW • OWASP WEB SECURITY</div>
+          <div style="font-size:1.1rem;font-weight:800;color:#fff;margin-bottom:6px;">🛡️ HTTP Security Headers &amp; CSP Auditor</div>
+          <div style="font-size:0.83rem;color:#94a3b8;line-height:1.5;">Grade curl -I headers or vercel.json against OWASP Secure Headers, flag unsafe CSP directives, and export hardened Vercel, Nginx &amp; Cloudflare rules.</div>
+        </a>
         <a href="payment-recovery.html" style="text-decoration:none;background:rgba(13,19,34,0.9);border:1px solid rgba(251,191,36,0.35);border-radius:14px;padding:18px;display:block;">
           <div style="font-size:0.74rem;font-weight:800;color:#fbbf24;margin-bottom:4px;">NEW • STATUTORY DEBT &amp; TAX LEVERAGE</div>
           <div style="font-size:1.1rem;font-weight:800;color:#fff;margin-bottom:6px;">⚖️ ClaimForge Recovery Engine</div>
@@ -652,13 +674,13 @@
             <div class="card-tier-sub">Your tasks, habits, and transcripts never leave your hardware.</div>
             <div class="card-price-wrap">
               <span class="card-price-num">0</span>
-              <span class="card-price-cadence">cloud telemetry pings</span>
+              <span class="card-price-cadence">input uploads</span>
             </div>
             <ul class="card-features-ul">
               <li class="check"><strong>High-Concurrency SQLite WAL Store</strong></li>
               <li class="check">Works 100% offline &amp; air-gapped</li>
               <li class="check">No account signup or login walls</li>
-              <li class="check">No tracking pixels or analytics SDKs</li>
+              <li class="check">Zero code/doc uploads (cookieless pageviews only)</li>
               <li class="check">Optional E2EE peer-to-peer sync</li>
             </ul>
           </div>

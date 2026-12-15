@@ -7,11 +7,11 @@
   <meta name="description" content="Free, 100% private contract and NDA risk scanner. Audit agreements for unlimited liability, IP grabs, auto-renewal traps, and unfair payment terms locally in your browser. Zero cloud uploads. Free & open-source.">
   <meta name="keywords" content="free contract scanner, offline contract review, NDA risk analyzer, contract redline generator, freelance contract audit, private contract analysis, unmetered contract tool, local contract checker">
   <meta name="theme-color" content="#06080d">
-  <link rel="canonical" href="https://itsolutions-global.vercel.app/contract-scanner.html">
+  <link rel="canonical" href="https://itsolutions-global.vercel.app/contract-scanner">
 
   <!-- OpenGraph Metadata -->
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://itsolutions-global.vercel.app/contract-scanner.html">
+  <meta property="og:url" content="https://itsolutions-global.vercel.app/contract-scanner">
   <meta property="og:title" content="ClauseGuard — Free Offline Contract &amp; NDA Risk Scanner &amp; Redline Generator">
   <meta property="og:description" content="Instantly scan contracts, MSAs, and NDAs for predatory clauses right in your browser. 100% private, zero server uploads, actionable redlines.">
   <meta property="twitter:card" content="summary_large_image">
@@ -189,7 +189,7 @@
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
             Scan Contract for Risks
           </button>
-          <button type="button" class="btn-tool-secondary" onclick="clearContractWorkspace()">Clear</button>
+          <button type="button" class="btn-tool-secondary" onclick="clearContractWorkspace()">Clear &amp; Paste Your Contract</button>
           <label for="contractFileInput" class="btn-tool-secondary file-upload-lbl" style="cursor: pointer; display: inline-flex; align-items: center; gap: 4px;">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
             Upload File
@@ -209,6 +209,7 @@
             <button class="btn-tool-secondary" style="padding: 4px 10px; font-size: 11px;" onclick="copyRedlinesToClipboard()">📋 Copy Redlines</button>
             <button class="btn-tool-secondary" style="padding: 4px 10px; font-size: 11px;" onclick="downloadRedlineReport()">📥 Download TXT</button>
             <button class="btn-tool-secondary" style="padding: 4px 10px; font-size: 11px; background: rgba(0, 240, 255, 0.12); border-color: var(--cyan); color: var(--cyan);" onclick="downloadMarkdownAudit()">📄 Export Audit (MD)</button>
+            <button class="btn-tool-secondary" style="padding: 4px 10px; font-size: 11px;" onclick="navigator.clipboard.writeText('https://itsolutions-global.vercel.app/contract-scanner'); if (window.showToast) window.showToast('✔ Tool link copied!', 'success');">🔗 Share Link</button>
           </div>
         </div>
 
@@ -423,9 +424,9 @@
         <div class="footer-links-col">
           <h5>Zero-Knowledge Privacy</h5>
           <ul>
-            <li><span style="color: #34d399; font-size: 13px;">✔ 100% Local-First Engine</span></li>
-            <li><span style="color: #34d399; font-size: 13px;">✔ 0 Tracking Pixels</span></li>
-            <li><span style="color: #34d399; font-size: 13px;">✔ 0 Telemetry / Cloud Logs</span></li>
+            <li><span style="color: #34d399; font-size: 13px;">✔ 100% Client-Side Engine</span></li>
+            <li><span style="color: #34d399; font-size: 13px;">✔ 0 Contract Uploads</span></li>
+            <li><span style="color: #34d399; font-size: 13px;">✔ Cookieless Pageviews Only</span></li>
             <li><span style="color: #34d399; font-size: 13px;">✔ Free &amp; Open-Source (MIT)</span></li>
           </ul>
         </div>
@@ -562,6 +563,7 @@
         redline: "PROPOSED REDLINE: 'In compliance with California Business and Professions Code Section 16600, no post-termination covenant not to compete shall apply to individuals resident or providing services in the State of California.'"
       },
       {
+        id: "CLG-NDA-RESIDUALS-MEMORY",
         title: "NDA 'Residuals' / Unaided Memory IP Loophole",
         severity: "CRITICAL",
         penalty: 26,
@@ -570,6 +572,7 @@
         redline: "PROPOSED REDLINE: Delete the Residuals / Unaided Memory clause in its entirety; clarify that 'Nothing in this Agreement grants Receiving Party any right or license to use Disclosing Party's Confidential Information, whether retained in memory or otherwise.'"
       },
       {
+        id: "CLG-SOW-UNLIMITED-REVISIONS",
         title: "SOW Scope Creep: Unlimited Revisions or Open Warranty",
         severity: "HIGH",
         penalty: 18,
@@ -578,6 +581,7 @@
         redline: "PROPOSED REDLINE: 'Services include up to two (2) rounds of minor revisions per deliverable and a thirty (30) day post-acceptance warranty. Additional changes or out-of-scope requests require a mutually signed Change Order.'"
       },
       {
+        id: "CLG-PREMATURE-IP-TRANSFER",
         title: "Premature IP Transfer Prior to Full Payment",
         severity: "CRITICAL",
         penalty: 26,
@@ -886,7 +890,7 @@
 
       let text = `# ClauseGuard Contract Risk Audit & Proposed Redlines\n`;
       text += `Score: ${lastContractScore}/100 | Risks Detected: ${lastAuditFindings.length}\n`;
-      text += `Generated locally via IT Solutions Global (https://itsolutions-global.vercel.app/contract-scanner.html)\n\n`;
+      text += `Generated locally via IT Solutions Global (https://itsolutions-global.vercel.app/contract-scanner)\n\n`;
 
       lastAuditFindings.forEach((f, idx) => {
         text += `## ${idx + 1}. [${f.severity}] ${f.title} (Line ${f.lineNum})\n`;
@@ -1014,6 +1018,12 @@
       URL.revokeObjectURL(url);
       if (window.showToast) window.showToast('✔ Certified Markdown audit report downloaded with Cryptographic Seal!', 'success');
     };
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if (typeof window.loadSampleContract === 'function') {
+        window.loadSampleContract('freelance');
+      }
+    });
 
   })();
   </script>
