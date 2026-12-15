@@ -85,6 +85,8 @@ class TestPortalWebTools(unittest.TestCase):
         ca_regex = re.compile(r"california.*non-compete|governed\s+by\s+california\s+law.*shall\s+not\s+compete|subject\s+to\s+california.*restricting\s+employment", re.I)
         self.assertTrue(ca_regex.search("This Agreement is governed by California law and Contractor shall not compete for 2 years."))
         self.assertIn("unaided\\s+memory", scanner_html)
+        self.assertIn("CLG-UNILATERAL-TERMS-PRICE-CHANGE", scanner_html)
+        self.assertIn("CLG-FORCED-ARBITRATION-FORUM", scanner_html)
         self.assertIn("visually-hidden", scanner_html)
 
     def test_03_docupulse_math_reconciliation_and_clean_csv(self):

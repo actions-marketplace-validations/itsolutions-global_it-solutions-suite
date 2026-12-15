@@ -437,6 +437,54 @@ LEGAL_RISK_RULES: List[Dict[str, Any]] = [
             "transition window during which Customer may export all Customer Data in standard JSON/CSV "
             "format without additional fees.'"
         )
+    },
+    {
+        "id": "CLG-UNILATERAL-TERMS-PRICE-CHANGE",
+        "title": "Unilateral Modification of Terms or Pricing Without Notice",
+        "severity": "HIGH",
+        "penalty": 16,
+        "category": "Term & Pricing Governance",
+        "pattern": re.compile(
+            r"(?i)\b(?:reserves?\s+the\s+right\s+to\s+modify\s+(?:these\s+)?(?:terms|fees|pricing)\s+at\s+any\s+time\s+without\s+(?:prior\s+)?notice|may\s+(?:change|increase)\s+(?:fees|pricing|terms)\s+at\s+its\s+sole\s+discretion\s+without\s+notice)\b"
+        ),
+        "plain_english_risk": (
+            "Allows the counterparty to raise fees or rewrite binding legal obligations overnight "
+            "without prior written notice or giving you a penalty-free right to terminate."
+        ),
+        "suggested_alternative": (
+            "Any material modification to Pricing or this Agreement requires at least thirty (30) days "
+            "prior written notice to Customer, and Customer may terminate for convenience with a pro-rata "
+            "refund of prepaid unused fees if it objects prior to the effective date."
+        ),
+        "redline_counter_clause": (
+            "PROPOSED REDLINE: 'Any material modification to Pricing or these Terms requires thirty (30) days "
+            "prior written notice, during which Customer may terminate without penalty and receive a pro-rata "
+            "refund of prepaid unused fees.'"
+        )
+    },
+    {
+        "id": "CLG-FORCED-ARBITRATION-FORUM",
+        "title": "Forced Binding Arbitration & Class-Action Waiver",
+        "severity": "MEDIUM",
+        "penalty": 12,
+        "category": "Dispute Resolution",
+        "pattern": re.compile(
+            r"(?i)\b(?:mandatory\s+binding\s+arbitration.*?(?:waive|waives)\s+(?:any\s+)?(?:right\s+to\s+)?(?:jury|class\s+action)|binding\s+arbitration\s+and\s+waives?\s+all\s+class\s+action\s+rights)\b"
+        ),
+        "plain_english_risk": (
+            "Forces costly private arbitration and strips judicial jury/class remedies, often making "
+            "small-to-medium fee disputes uneconomical to pursue."
+        ),
+        "suggested_alternative": (
+            "Disputes exceeding small-claims jurisdiction shall first go through good-faith executive "
+            "mediation for thirty (30) days, after which either party may pursue relief in a court of "
+            "competent jurisdiction."
+        ),
+        "redline_counter_clause": (
+            "PROPOSED REDLINE: 'Disputes shall first enter 30-day good-faith mediation; unresolved claims "
+            "may proceed in small-claims court or a court of competent jurisdiction without mandatory "
+            "waiver of statutory remedies.'"
+        )
     }
 ]
 

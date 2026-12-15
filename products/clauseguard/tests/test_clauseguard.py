@@ -3,7 +3,10 @@ Unit tests for ClauseGuard v1.0 - Local-First Contract, NDA & Legal Redline Risk
 """
 
 from pathlib import Path
+import json
+import subprocess
 import sys
+import tempfile
 import unittest
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -76,6 +79,50 @@ class TestClauseGuard(unittest.TestCase):
         ids = {f["id"] for f in res["findings"]}
         self.assertIn("CLG-UNILATERAL-SUBPROCESSOR-CHANGE", ids)
         self.assertIn("CLG-DATA-LOCKIN-NO-EXPORT", ids)
+
+    def test_05_unilateral_terms_and_forced_arbitration_rules(self):
+        scanner = ContractRiskScanner()
+        contract = (
+            "1. Vendor reserves the right to modify pricing at any time without prior notice.\n"
+            "2. Disputes require mandatory binding arbitration where Customer waives any right to jury or class action.\n"
+        )
+        res = scanner.scan_contract(contract, document_name="Modern_MSA.txt")
+        ids = {f["id"] for f in res["findings"]}
+        self.assertIn("CLG-UNILATERAL-TERMS-PRICE-CHANGE", ids)
+        self.assertIn("CLG-FORCED-ARBITRATION-FORUM", ids)
+        self.assertTrue(all("PROPOSED REDLINE:" in f["redline_counter_clause"] for f in res["findings"]))
+
+    def test_06_cli_markdown_and_json_output_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            contract_file = tmp_path / "sample.txt"
+            contract_file.write_text(
+                "1. Contractor agrees to unlimited liability for all claims.\n"
+                "2. Vendor may change fees at its sole discretion without notice.\n",
+                encoding="utf-8",
+            )
+            md_out = tmp_path / "reports" / "audit.md"
+            p_scan = subprocess.run(
+                [sys.executable, str(BASE_DIR / "main.py"), "scan", str(contract_file), "--output", str(md_out)],
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(p_scan.returncode, 0)
+            md_text = md_out.read_text(encoding="utf-8")
+            self.assertIn("## Detected Clauses & Proposed Redlines", md_text)
+            self.assertIn("CLG-UNCAPPED-LIABILITY", md_text)
+            self.assertIn("not legal advice", md_text)
+
+            json_out = tmp_path / "reports" / "neg.json"
+            p_neg = subprocess.run(
+                [sys.executable, str(BASE_DIR / "main.py"), "negotiate", str(contract_file), "--output", str(json_out), "--json"],
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(p_neg.returncode, 0)
+            parsed = json.loads(json_out.read_text(encoding="utf-8"))
+            self.assertIn("redlines", parsed)
+            self.assertGreaterEqual(len(parsed["redlines"]), 1)
 
 
 if __name__ == "__main__":

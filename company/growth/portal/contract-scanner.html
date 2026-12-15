@@ -602,6 +602,24 @@
         regex: /no\s+obligation\s+to\s+(?:return|export)\s+customer\s+data|delete\s+all\s+customer\s+data\s+immediately\s+upon\s+termination|fees\s+apply\s+to\s+export\s+(?:your|customer)\s+data/i,
         risk: "Creates vendor lock-in by allowing immediate deletion of your operational records or charging extra fees when you switch providers.",
         redline: "PROPOSED REDLINE: 'Upon termination or expiration, Vendor shall provide a thirty (30) day transition window during which Customer may export all Customer Data in standard JSON/CSV format without additional fees.'"
+      },
+      {
+        id: "CLG-UNILATERAL-TERMS-PRICE-CHANGE",
+        title: "Unilateral Modification of Terms or Pricing Without Notice",
+        severity: "HIGH",
+        penalty: 16,
+        regex: /\b(?:reserves?\s+the\s+right\s+to\s+modify\s+(?:these\s+)?(?:terms|fees|pricing)\s+at\s+any\s+time\s+without\s+(?:prior\s+)?notice|may\s+(?:change|increase)\s+(?:fees|pricing|terms)\s+at\s+its\s+sole\s+discretion\s+without\s+notice)\b/i,
+        risk: "Allows the counterparty to raise fees or rewrite binding obligations overnight without prior written notice or a penalty-free exit right.",
+        redline: "PROPOSED REDLINE: 'Any material modification to Pricing or these Terms requires thirty (30) days prior written notice, during which Customer may terminate without penalty and receive a pro-rata refund of prepaid unused fees.'"
+      },
+      {
+        id: "CLG-FORCED-ARBITRATION-FORUM",
+        title: "Forced Binding Arbitration & Class-Action Waiver",
+        severity: "MEDIUM",
+        penalty: 12,
+        regex: /\b(?:mandatory\s+binding\s+arbitration.*?(?:waive|waives)\s+(?:any\s+)?(?:right\s+to\s+)?(?:jury|class\s+action)|binding\s+arbitration\s+and\s+waives?\s+all\s+class\s+action\s+rights)\b/i,
+        risk: "Forces private arbitration and strips judicial remedies, often making small-to-medium fee disputes uneconomical to enforce.",
+        redline: "PROPOSED REDLINE: 'Disputes shall first enter 30-day good-faith mediation; unresolved claims may proceed in small-claims court or a court of competent jurisdiction.'"
       }
     ];
 

@@ -21,7 +21,7 @@
     ]
   },
   "latest_sweep": {
-    "timestamp_utc": "2026-12-15T11:28:02.690118+00:00",
+    "timestamp_utc": "2026-12-15T17:33:38.079074+00:00",
     "web_endpoints_healthy": "39/39",
     "web_details": {
       "Portal Hub": {
@@ -31,7 +31,7 @@
       },
       "ClauseGuard (Contracts)": {
         "status": 200,
-        "bytes": 60393,
+        "bytes": 61963,
         "healthy": true
       },
       "DocuPulse (Invoices)": {
@@ -233,10 +233,17 @@
     },
     "dev_community": {
       "status": "healthy",
-      "articles_tracked": 10,
+      "articles_tracked": 11,
       "total_reactions": 0,
       "total_comments": 0,
       "articles": [
+        {
+          "id": 5271917,
+          "title": "Zero-Dependency SARIF 2.1.0 Scanning (Python, npm, Go) + Air-Gapped .env Diff & CSP Header Auditing",
+          "url": "https://dev.to/itsolutionsglobal/zero-dependency-sarif-210-scanning-python-npm-go-air-gapped-env-diff-csp-header-auditing-1c0e",
+          "reactions": 0,
+          "comments": 0
+        },
         {
           "id": 5246095,
           "title": "Automating SOC 2 CC6\u2013CC8 Evidence in GitHub Actions (Plus a Local-First Policy & RBAC Matrix Generator)",
@@ -315,22 +322,6 @@
     }
   },
   "sweep_history": [
-    {
-      "timestamp_utc": "2026-12-04T19:42:27.912289+00:00",
-      "healthy_endpoints": 21,
-      "dev_articles": 6,
-      "dev_reactions": 0,
-      "gh_stars": 0,
-      "revenue_usd": 0.0
-    },
-    {
-      "timestamp_utc": "2026-12-05T01:42:18.863694+00:00",
-      "healthy_endpoints": 21,
-      "dev_articles": 6,
-      "dev_reactions": 0,
-      "gh_stars": 0,
-      "revenue_usd": 0.0
-    },
     {
       "timestamp_utc": "2026-12-05T01:45:51.622626+00:00",
       "healthy_endpoints": 22,
@@ -791,6 +782,22 @@
       "timestamp_utc": "2026-12-15T11:28:02.690118+00:00",
       "healthy_endpoints": 39,
       "dev_articles": 10,
+      "dev_reactions": 0,
+      "gh_stars": 1,
+      "revenue_usd": 0.0
+    },
+    {
+      "timestamp_utc": "2026-12-15T17:28:01.003142+00:00",
+      "healthy_endpoints": 39,
+      "dev_articles": 11,
+      "dev_reactions": 0,
+      "gh_stars": 1,
+      "revenue_usd": 0.0
+    },
+    {
+      "timestamp_utc": "2026-12-15T17:33:38.079074+00:00",
+      "healthy_endpoints": 39,
+      "dev_articles": 11,
       "dev_reactions": 0,
       "gh_stars": 1,
       "revenue_usd": 0.0
