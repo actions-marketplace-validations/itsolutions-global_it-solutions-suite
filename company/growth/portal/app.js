@@ -567,7 +567,7 @@
   // 5. Initialize on DOM Load
   document.addEventListener('DOMContentLoaded', () => {
     setTimeout(() => {
-      animateValue('metricTests', 0, 175, 1200, '/175');
+      animateValue('metricTests', 0, 242, 1200, '/242');
       animateValue('metricDeps', 10, 0, 800, '');
       animateValue('metricLatency', 60, 15, 1000, 'ms');
       animateValue('metricLocal', 0, 100, 1200, '%');

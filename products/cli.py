@@ -285,6 +285,8 @@ def cmd_contract(args):
         cmd.append(args.input)
     if getattr(args, "recipient", None):
         cmd.extend(["--recipient", args.recipient])
+    if getattr(args, "output", None):
+        cmd.extend(["--output", args.output])
     if getattr(args, "json", False):
         cmd.append("--json")
     proc = subprocess.run(cmd)
@@ -930,10 +932,12 @@ def main():
     con_sub = con_parser.add_subparsers(dest="contract_action", required=True)
     con_scan = con_sub.add_parser("scan", help="Scan a contract or NDA for predatory clauses & redlines")
     con_scan.add_argument("input", help="File path or raw contract text")
+    con_scan.add_argument("--output", "-o", help="Write audit report (.md or .json) to file")
     con_scan.add_argument("--json", action="store_true", help="Output in JSON format")
     con_neg = con_sub.add_parser("negotiate", help="Generate word-level redline diffs and collaborative cover letter")
     con_neg.add_argument("input", help="File path or raw contract text")
     con_neg.add_argument("--recipient", default="Client Team", help="Counterparty recipient name")
+    con_neg.add_argument("--output", "-o", help="Write negotiation package (.md or .json) to file")
     con_neg.add_argument("--json", action="store_true", help="Output in JSON format")
     con_sub.add_parser("demo", help="Run live predatory contract redlining demo")
 

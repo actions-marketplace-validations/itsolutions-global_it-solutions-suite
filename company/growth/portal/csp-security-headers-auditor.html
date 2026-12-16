@@ -8,6 +8,11 @@
   <meta name="keywords" content="security headers checker online, CSP generator, Content Security Policy auditor, OWASP secure headers generator, vercel.json security headers, nginx security headers">
   <meta name="theme-color" content="#06080d">
   <link rel="canonical" href="https://itsolutions-global.vercel.app/csp-security-headers-auditor">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://itsolutions-global.vercel.app/csp-security-headers-auditor">
+  <meta property="og:title" content="HTTP Security Headers &amp; CSP Policy Auditor + Generator (OWASP)">
+  <meta property="og:description" content="Audit curl -I headers, vercel.json, or nginx.conf against OWASP Secure Headers locally in your browser and export hardened CSP policies for Vercel, Nginx &amp; Cloudflare.">
+  <meta name="twitter:card" content="summary_large_image">
 
   <script type="application/ld+json">
   {
@@ -309,11 +314,15 @@
       <section class="csp-card" aria-label="Paste HTTP Headers">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
           <label for="hdrInput" style="font-weight:700;font-size:0.92rem;color:#fff;">1. Paste Response Headers or Config</label>
-          <button type="button" id="loadHdrSampleBtn" class="btn-secondary" style="min-height:34px;padding:5px 12px;font-size:0.78rem;">Load Sample Headers</button>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" id="copyCurlCmdBtn" class="btn-secondary" style="min-height:34px;padding:5px 10px;font-size:0.76rem;">Copy <code>curl -sI</code> Cmd</button>
+            <button type="button" id="loadHdrSampleBtn" class="btn-secondary" style="min-height:34px;padding:5px 12px;font-size:0.78rem;">Load Sample Headers</button>
+          </div>
         </div>
         <textarea id="hdrInput" rows="11" class="f-code" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="HTTP/2 200&#10;content-security-policy: default-src 'self'&#10;x-content-type-options: nosniff"></textarea>
         <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;">
           <button type="button" id="auditHdrBtn" class="btn-primary" style="flex:1;">Audit Headers &amp; CSP</button>
+          <button type="button" id="copyGradeReportBtn" class="btn-export">Copy PR/Slack Grade Report</button>
           <button type="button" id="wipeHdrBtn" class="btn-secondary">Clear</button>
         </div>
       </section>
@@ -657,8 +666,16 @@
       generatedOutputs.vercel = JSON.stringify({
         headers: [{ source: '/(.*)', headers: hardened }]
       }, null, 2);
-      generatedOutputs.nginx = hardened.map(h => `add_header ${h.key} "${h.value}" always;`).join('\n');
-      generatedOutputs.cf = '/*\n' + hardened.map(h => `  ${h.key}: ${h.value}`).join('\n');
+      generatedOutputs.nginx = `# Generated locally via https://itsolutions-global.vercel.app/csp-security-headers-auditor\n` + hardened.map(h => `add_header ${h.key} "${h.value}" always;`).join('\n');
+      generatedOutputs.cf = `# Generated locally via https://itsolutions-global.vercel.app/csp-security-headers-auditor\n/*\n` + hardened.map(h => `  ${h.key}: ${h.value}`).join('\n');
+      generatedOutputs.report = [
+        `# OWASP HTTP Security Headers Audit`,
+        `**Grade:** ${res.grade} (${res.score}/100) — ${res.passCnt} Passed | ${res.warnCnt} Warnings | ${res.failCnt} Critical/Missing`,
+        ``,
+        ...res.rows.map(r => `- **${r.name}**: \`${r.status}\` — ${r.note}`),
+        ``,
+        `*Audited locally (zero uploads) via [HTTP Security Headers & CSP Auditor](https://itsolutions-global.vercel.app/csp-security-headers-auditor)*`
+      ].join('\n');
 
       document.getElementById('outVercel').textContent = generatedOutputs.vercel;
       document.getElementById('outNginx').textContent = generatedOutputs.nginx;
@@ -735,11 +752,26 @@
     });
     document.getElementById('extraDomains').addEventListener('input', runAuditAndRender);
 
-    document.getElementById('copyVercelBtn').addEventListener('click', () => navigator.clipboard.writeText(generatedOutputs.vercel));
+    function flashHdrCopy(btn, text, statusMsg) {
+      navigator.clipboard.writeText(text);
+      document.getElementById('hdrStatus').textContent = statusMsg;
+      if (!btn) return;
+      const prev = btn.textContent;
+      btn.textContent = 'Copied! \u2713';
+      setTimeout(() => { btn.textContent = prev; }, 1800);
+    }
+
+    document.getElementById('copyCurlCmdBtn').addEventListener('click', e => {
+      flashHdrCopy(e.currentTarget, 'curl -sI https://yoursite.com', 'Copied curl -sI command—replace URL and paste headers below.');
+    });
+    document.getElementById('copyGradeReportBtn').addEventListener('click', e => {
+      flashHdrCopy(e.currentTarget, generatedOutputs.report || '', 'Copied OWASP grade report Markdown to clipboard.');
+    });
+    document.getElementById('copyVercelBtn').addEventListener('click', e => flashHdrCopy(e.currentTarget, generatedOutputs.vercel, 'Copied hardened vercel.json config.'));
     document.getElementById('downloadVercelBtn').addEventListener('click', () => downloadText('vercel.json', generatedOutputs.vercel));
-    document.getElementById('copyNginxBtn').addEventListener('click', () => navigator.clipboard.writeText(generatedOutputs.nginx));
+    document.getElementById('copyNginxBtn').addEventListener('click', e => flashHdrCopy(e.currentTarget, generatedOutputs.nginx, 'Copied hardened Nginx security headers block.'));
     document.getElementById('downloadNginxBtn').addEventListener('click', () => downloadText('security-headers.conf', generatedOutputs.nginx));
-    document.getElementById('copyCfBtn').addEventListener('click', () => navigator.clipboard.writeText(generatedOutputs.cf));
+    document.getElementById('copyCfBtn').addEventListener('click', e => flashHdrCopy(e.currentTarget, generatedOutputs.cf, 'Copied hardened Cloudflare _headers block.'));
     document.getElementById('downloadCfBtn').addEventListener('click', () => downloadText('_headers', generatedOutputs.cf));
 
     window.addEventListener('DOMContentLoaded', loadSampleHeaders);

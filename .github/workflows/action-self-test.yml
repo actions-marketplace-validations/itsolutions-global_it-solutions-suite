@@ -19,3 +19,7 @@ jobs:
           path: 'company/growth/portal/api'
           fail-under: '0'
           check-licenses: 'true'
+          sarif-file: 'nexusshield.sarif'
+
+      - name: Verify SARIF 2.1.0 Output
+        run: python -c "import json; d = json.load(open('nexusshield.sarif', encoding='utf-8')); assert d['version'] == '2.1.0' and d['runs'][0]['tool']['driver']['name'] == 'NexusShield'"

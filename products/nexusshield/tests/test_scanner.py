@@ -369,6 +369,42 @@ class NexusShieldScannerTests(unittest.TestCase):
             )
             self.assertNotIn(tok, sarif_out.read_text(encoding="utf-8"))
 
+    def test_17_pyproject_toml_and_go_mod_cves(self):
+        """Validates offline CVE scanning of pyproject.toml (PEP 621 + Poetry) and go.mod with accurate lines."""
+        with tempfile.TemporaryDirectory() as temp_dir:
+            tp = Path(temp_dir)
+            (tp / "pyproject.toml").write_text(
+                '[project]\nname = "svc"\ndependencies = [\n  "starlette==0.38.0",\n]\n\n[tool.poetry.dependencies]\nrequests = "^2.20.0"\n',
+                encoding="utf-8",
+            )
+            (tp / "go.mod").write_text(
+                'module example.com/app\n\ngo 1.22\n\nrequire (\n\tgolang.org/x/net v0.15.0\n\tgolang.org/x/crypto v0.29.0\n)\n',
+                encoding="utf-8",
+            )
+            res = self.scanner.scan_directory(tp)
+            by_id = {f["id"]: f for f in res["findings"]}
+            self.assertIn("CVE-2024-47874", by_id)  # starlette
+            self.assertEqual(by_id["CVE-2024-47874"]["line"], 4)
+            self.assertIn("CVE-2023-32681", by_id)  # requests
+            self.assertEqual(by_id["CVE-2023-32681"]["line"], 8)
+            self.assertIn("CVE-2023-44487", by_id)  # golang.org/x/net
+            self.assertEqual(by_id["CVE-2023-44487"]["line"], 6)
+            self.assertIn("CVE-2024-45337", by_id)  # golang.org/x/crypto
+            self.assertEqual(by_id["CVE-2024-45337"]["line"], 7)
+
+    def test_18_package_json_accurate_line_numbers_and_vite_cve(self):
+        """Validates package.json Vite CVE-2025-30208 detection and exact 1-based line tracking."""
+        pkg = '{\n  "name": "web-app",\n  "devDependencies": {\n    "vite": "^6.1.0"\n  }\n}\n'
+        findings = self.dep_scanner.scan_manifest("package.json", pkg)
+        self.assertEqual(len(findings), 1)
+        self.assertEqual(findings[0]["id"], "CVE-2025-30208")
+        self.assertEqual(findings[0]["line"], 4)
+
+    def test_19_sarif_driver_version_matches_release(self):
+        """Validates SARIF tool driver version matches NexusShield release version 1.1.1."""
+        sarif = to_sarif({"findings": []})
+        self.assertEqual(sarif["runs"][0]["tool"]["driver"]["version"], "1.1.1")
+
 
 if __name__ == "__main__":
     unittest.main()

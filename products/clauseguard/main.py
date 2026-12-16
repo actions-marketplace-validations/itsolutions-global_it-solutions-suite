@@ -104,6 +104,76 @@ def render_negotiation_package(pkg: dict):
     print("=" * 78 + "\n")
 
 
+def render_markdown_report(report: dict) -> str:
+    """Formats a ClauseGuard contract scan report as clean Markdown."""
+    lines = [
+        f"# {__product__} v{__version__} — Contract Risk Audit",
+        f"- **Document:** {report['document']}",
+        f"- **Safety Score:** {report['grade']} ({report['safety_score']}/100)",
+        f"- **Verdict:** {report['verdict']}",
+        "",
+        "## Detected Clauses & Proposed Redlines",
+    ]
+    findings = report.get("findings", [])
+    if not findings:
+        lines.append("Zero predatory or high-risk clauses detected.")
+    else:
+        for idx, f in enumerate(findings, start=1):
+            lines.extend([
+                f"### {idx}. [{f['severity']}] {f['title']} (Line {f['line']})",
+                f"- **Rule ID:** `{f['id']}` ({f.get('category', 'General')})",
+                f"- **Excerpt:** \"{f['matched_excerpt']}\"",
+                f"- **Risk:** {f['plain_english_risk']}",
+                f"- **{f['redline_counter_clause']}**",
+                "",
+            ])
+    lines.extend(["---", f"*{report.get('disclaimer', '')}*"])
+    return "\n".join(lines) + "\n"
+
+
+def render_markdown_negotiation(pkg: dict) -> str:
+    """Formats a ClauseGuard negotiation package as clean Markdown."""
+    lines = [
+        f"# {__product__} v{__version__} — Negotiation & Redline Package",
+        f"- **Document:** {pkg['document']}",
+        f"- **Safety Score:** {pkg['grade']} ({pkg['safety_score']}/100)",
+        f"- **Verdict:** {pkg['verdict']}",
+        "",
+        "## Word-Level Redlines",
+    ]
+    redlines = pkg.get("redlines", [])
+    if not redlines:
+        lines.append("No redlines necessary.")
+    else:
+        for idx, r in enumerate(redlines, start=1):
+            lines.extend([
+                f"### {idx}. [{r['severity']}] {r['title']} (Line {r['line']})",
+                f"- **Rationale:** {r['rationale']}",
+                f"- **Diff:** `{r['redline_diff']}`",
+                "",
+            ])
+    email = pkg.get("cover_email", {})
+    if email:
+        lines.extend([
+            "## Negotiation Cover Letter",
+            f"**Subject:** {email.get('subject', '')}",
+            "",
+            email.get("body", ""),
+            "",
+        ])
+    lines.extend(["---", f"*{pkg.get('disclaimer', '')}*"])
+    return "\n".join(lines) + "\n"
+
+
+def _write_output_file(output_path: str, payload: dict, markdown_fn, force_json: bool) -> None:
+    """Writes ClauseGuard scan or negotiation output as JSON or Markdown."""
+    out = Path(output_path)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    as_json = force_json or out.suffix.lower() == ".json"
+    content = json.dumps(payload, indent=2) if as_json else markdown_fn(payload)
+    out.write_text(content, encoding="utf-8")
+
+
 def main():
     parser = argparse.ArgumentParser(description=f"{__product__} v{__version__} - {__tagline__}")
     sub = parser.add_subparsers(dest="command")
@@ -111,11 +181,13 @@ def main():
     p_scan = sub.add_parser("scan", help="Scan a contract, NDA, or SOW for predatory clauses")
     p_scan.add_argument("input", help="File path or raw contract text")
     p_scan.add_argument("--json", action="store_true", help="Output raw JSON")
+    p_scan.add_argument("--output", "-o", help="Write audit report (.md or .json) to file")
 
     p_neg = sub.add_parser("negotiate", help="Generate word-level redline diffs and collaborative cover letter")
     p_neg.add_argument("input", help="File path or raw contract text")
     p_neg.add_argument("--recipient", default="Client Team", help="Counterparty recipient name")
     p_neg.add_argument("--json", action="store_true", help="Output raw JSON")
+    p_neg.add_argument("--output", "-o", help="Write negotiation package (.md or .json) to file")
 
     sub.add_parser("demo", help="Run live predatory contract redlining demonstration")
     sub.add_parser("version", help="Show version")
@@ -138,10 +210,14 @@ def main():
                 raw = p.read_text(encoding="utf-8", errors="replace")
                 doc_name = p.name
         res = scanner.scan_contract(raw, document_name=doc_name)
+        if getattr(args, "output", None):
+            _write_output_file(args.output, res, render_markdown_report, args.json)
         if args.json:
             print(json.dumps(res, indent=2))
         else:
             render_contract_report(res)
+            if getattr(args, "output", None):
+                print(f"Audit report written to {args.output}")
         sys.exit(0)
 
     if args.command == "negotiate":
@@ -154,10 +230,14 @@ def main():
                 doc_name = p.name
         scan_res = scanner.scan_contract(raw, document_name=doc_name)
         pkg = negotiator.generate_negotiation_package(scan_res, recipient_name=getattr(args, "recipient", "Client Team"))
+        if getattr(args, "output", None):
+            _write_output_file(args.output, pkg, render_markdown_negotiation, args.json)
         if args.json:
             print(json.dumps(pkg, indent=2))
         else:
             render_negotiation_package(pkg)
+            if getattr(args, "output", None):
+                print(f"Negotiation package written to {args.output}")
         sys.exit(0)
 
     if args.command == "demo":
