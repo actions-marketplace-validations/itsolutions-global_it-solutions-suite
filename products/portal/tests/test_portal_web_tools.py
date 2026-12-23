@@ -328,6 +328,32 @@ class TestPortalWebTools(unittest.TestCase):
         self.assertIn("container-type: inline-size", html)
         self.assertIn("visually-hidden", html)
 
+    def test_18_blob_persistence_and_plg_ux_upgrades(self):
+        """Verifies permanent Vercel Blob persistence, improved feedback.js, Tab 5 Zod/CLI sync, offline proof badge, and hub search."""
+        fb_api = (PORTAL_DIR / "api" / "feedback.js").read_text(encoding="utf-8")
+        ev_api = (PORTAL_DIR / "api" / "event.js").read_text(encoding="utf-8")
+        self.assertIn("@vercel/blob", fb_api)
+        self.assertIn("access: 'private'", fb_api)
+        self.assertIn("persisted", fb_api)
+        self.assertIn("@vercel/blob", ev_api)
+        self.assertIn("access: 'private'", ev_api)
+
+        fb_js = (PORTAL_DIR / "feedback.js").read_text(encoding="utf-8")
+        self.assertNotIn("location.reload()", fb_js)
+        self.assertIn("inlineMicroFeedbackBar", fb_js)
+        self.assertIn("IS_DEV_SECURITY_TOOL", fb_js)
+
+        env_html = (PORTAL_DIR / "env-diff-sanitizer.html").read_text(encoding="utf-8")
+        self.assertIn("offlineProofBadge", env_html)
+        self.assertIn("tab-sync", env_html)
+        self.assertIn("gh secret set", env_html)
+        self.assertIn("z.object", env_html)
+        self.assertIn("#ex=", env_html)
+        self.assertIn("setTimeout(computeDiffAndRender, 220)", env_html)
+
+        idx_html = (PORTAL_DIR / "index.html").read_text(encoding="utf-8")
+        self.assertIn("portalToolSearch", idx_html)
+
 
 if __name__ == "__main__":
     unittest.main()

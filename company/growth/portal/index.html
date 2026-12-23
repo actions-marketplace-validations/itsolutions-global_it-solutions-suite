@@ -57,7 +57,7 @@
 
       <div class="status-pill">
         <div class="status-dot"></div>
-        <span>All 6 Engines Operational • 242 Tests Passing</span>
+        <span>40 Live Offline Tools &amp; Guides • Zero Uploads</span>
       </div>
 
       <div class="nav-actions">
@@ -110,7 +110,10 @@
         <a href="csp-security-headers-auditor.html" style="text-decoration:none;background:rgba(56,189,248,0.16);color:#38bdf8;border:1px solid rgba(56,189,248,0.45);font-weight:700;border-radius:10px;padding:13px 18px;font-size:0.95rem;">
           🛡️ HTTP Headers &amp; CSP Auditor
         </a>
-        <a href="contract-scanner.html" style="text-decoration:none;background:rgba(16,185,129,0.14);color:#34d399;border:1px solid rgba(16,185,129,0.45);font-weight:700;border-radius:10px;padding:13px 18px;font-size:0.95rem;">
+        <a href="sql-pii-guard.html" style="text-decoration:none;background:rgba(16,185,129,0.16);color:#34d399;border:1px solid rgba(16,185,129,0.45);font-weight:700;border-radius:10px;padding:13px 18px;font-size:0.95rem;">
+          🗄️ Postgres PII Guard
+        </a>
+        <a href="contract-scanner.html" style="text-decoration:none;background:rgba(148,163,184,0.12);color:#e2e8f0;border:1px solid rgba(148,163,184,0.35);font-weight:700;border-radius:10px;padding:13px 18px;font-size:0.95rem;">
           ⚖️ Contract &amp; NDA Risk Scanner
         </a>
       </div>
@@ -165,54 +168,100 @@
       <h2 class="section-headline">Use Our Engines Instantly in Your Browser</h2>
       <p class="section-subtext">No Python, terminal, or signup needed. Every engine below runs 100% privately inside your browser tab—zero data ever leaves your device.</p>
 
-      <!-- Featured + 6-Engine Direct Launch Grid -->
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px;margin-bottom:32px;text-align:left;">
-        <a href="env-diff-sanitizer.html" style="text-decoration:none;background:rgba(13,19,34,0.94);border:1px solid rgba(0,240,255,0.5);border-radius:14px;padding:18px;display:block;">
+      <!-- Instant Tool Search & Category Filter -->
+      <div style="max-width:780px;margin:0 auto 22px;display:flex;flex-direction:column;gap:10px;">
+        <input id="portalToolSearch" type="search" placeholder="Search tools (press / ) — e.g. env, CSP, Postgres, NDA, invoice, SBOM..." aria-label="Search offline tools" style="width:100%;padding:11px 16px;border-radius:10px;background:#070c17;color:#f8fafc;border:1px solid rgba(148,163,184,0.35);font-size:0.92rem;box-sizing:border-box;">
+        <div id="portalCatFilters" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+          <button type="button" class="portal-cat-btn" data-cat="all" style="padding:6px 14px;border-radius:99px;border:1px solid rgba(0,240,255,0.55);background:rgba(0,240,255,0.16);color:#00f0ff;font-size:0.8rem;font-weight:700;cursor:pointer;">All</button>
+          <button type="button" class="portal-cat-btn" data-cat="devsecops" style="padding:6px 14px;border-radius:99px;border:1px solid rgba(148,163,184,0.3);background:rgba(15,23,42,0.7);color:#cbd5e1;font-size:0.8rem;font-weight:700;cursor:pointer;">DevSecOps &amp; AI</button>
+          <button type="button" class="portal-cat-btn" data-cat="legal" style="padding:6px 14px;border-radius:99px;border:1px solid rgba(148,163,184,0.3);background:rgba(15,23,42,0.7);color:#cbd5e1;font-size:0.8rem;font-weight:700;cursor:pointer;">Legal &amp; Contracts</button>
+          <button type="button" class="portal-cat-btn" data-cat="finance" style="padding:6px 14px;border-radius:99px;border:1px solid rgba(148,163,184,0.3);background:rgba(15,23,42,0.7);color:#cbd5e1;font-size:0.8rem;font-weight:700;cursor:pointer;">Invoices &amp; Late-Pay</button>
+        </div>
+      </div>
+
+      <!-- Featured + Direct Launch Grid -->
+      <div id="portalToolGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px;margin-bottom:32px;text-align:left;">
+        <a data-cat="devsecops" href="env-diff-sanitizer.html" style="text-decoration:none;background:rgba(13,19,34,0.94);border:1px solid rgba(0,240,255,0.5);border-radius:14px;padding:18px;display:block;">
           <div style="font-size:0.74rem;font-weight:800;color:#00f0ff;margin-bottom:4px;">MOST POPULAR • DEVSECOPS</div>
           <div style="font-size:1.1rem;font-weight:800;color:#fff;margin-bottom:6px;">⚡ Safe .env Diff &amp; .env.example Sanitizer</div>
-          <div style="font-size:0.83rem;color:#94a3b8;line-height:1.5;">Compare local vs. prod .env files, catch 18 leaked secret types via Shannon entropy, and generate clean .env.example &amp; redacted Slack diffs offline.</div>
+          <div style="font-size:0.83rem;color:#94a3b8;line-height:1.5;">Compare local vs. prod .env files, catch 18 leaked secret types via Shannon entropy, and generate clean .env.example, Zod schema &amp; CLI sync commands offline.</div>
         </a>
-        <a href="csp-security-headers-auditor.html" style="text-decoration:none;background:rgba(13,19,34,0.94);border:1px solid rgba(56,189,248,0.5);border-radius:14px;padding:18px;display:block;">
+        <a data-cat="devsecops" href="csp-security-headers-auditor.html" style="text-decoration:none;background:rgba(13,19,34,0.94);border:1px solid rgba(56,189,248,0.5);border-radius:14px;padding:18px;display:block;">
           <div style="font-size:0.74rem;font-weight:800;color:#38bdf8;margin-bottom:4px;">OWASP WEB SECURITY</div>
           <div style="font-size:1.1rem;font-weight:800;color:#fff;margin-bottom:6px;">🛡️ HTTP Security Headers &amp; CSP Auditor</div>
           <div style="font-size:0.83rem;color:#94a3b8;line-height:1.5;">Grade curl -I headers or vercel.json against OWASP Secure Headers, flag unsafe CSP directives, and export hardened Vercel, Nginx &amp; Cloudflare rules.</div>
         </a>
-        <a href="sql-pii-guard.html" style="text-decoration:none;background:rgba(13,19,34,0.94);border:1px solid rgba(16,185,129,0.5);border-radius:14px;padding:18px;display:block;">
+        <a data-cat="devsecops" href="sql-pii-guard.html" style="text-decoration:none;background:rgba(13,19,34,0.94);border:1px solid rgba(16,185,129,0.5);border-radius:14px;padding:18px;display:block;">
           <div style="font-size:0.74rem;font-weight:800;color:#34d399;margin-bottom:4px;">NEW • AI AGENT / MCP SECURITY</div>
           <div style="font-size:1.1rem;font-weight:800;color:#fff;margin-bottom:6px;">🗄️ Postgres PII Guard &amp; Allowlist Views</div>
           <div style="font-size:0.83rem;color:#94a3b8;line-height:1.5;">Classify CREATE TABLE / pg_dump schemas locally, generate explicit agent_ro SQL views (never SELECT *), and export a CI pii_classification.yml drift gate.</div>
         </a>
-        <a href="payment-recovery.html" style="text-decoration:none;background:rgba(13,19,34,0.9);border:1px solid rgba(251,191,36,0.35);border-radius:14px;padding:18px;display:block;">
+        <a data-cat="finance" href="payment-recovery.html" style="text-decoration:none;background:rgba(13,19,34,0.9);border:1px solid rgba(251,191,36,0.35);border-radius:14px;padding:18px;display:block;">
           <div style="font-size:0.74rem;font-weight:800;color:#fbbf24;margin-bottom:4px;">NEW • STATUTORY DEBT &amp; TAX LEVERAGE</div>
           <div style="font-size:1.1rem;font-weight:800;color:#fff;margin-bottom:6px;">⚖️ ClaimForge Recovery Engine</div>
           <div style="font-size:0.83rem;color:#94a3b8;line-height:1.5;">Calculate India MSME Sec 16 compound interest &amp; Sec 43B(h) tax disallowance, UK Late Payment Act 1998, EU Directive &amp; US 2x damages demands.</div>
         </a>
-        <a href="compliance-dossier.html" style="text-decoration:none;background:rgba(13,19,34,0.9);border:1px solid rgba(56,189,248,0.35);border-radius:14px;padding:18px;display:block;">
+        <a data-cat="legal" href="compliance-dossier.html" style="text-decoration:none;background:rgba(13,19,34,0.9);border:1px solid rgba(56,189,248,0.35);border-radius:14px;padding:18px;display:block;">
           <div style="font-size:0.74rem;font-weight:800;color:#38bdf8;margin-bottom:4px;">NEW • ENTERPRISE DEAL UNBLOCKER</div>
           <div style="font-size:1.1rem;font-weight:800;color:#fff;margin-bottom:6px;">🏛️ ComplianceForge Dossier</div>
           <div style="font-size:0.83rem;color:#94a3b8;line-height:1.5;">Synthesize GDPR Art. 28 DPAs, EU AI Act (2024/1689) Attestations, SOC 2 Incident Plans, CISO Questionnaires &amp; CycloneDX v1.5 SBOMs.</div>
         </a>
-        <a href="scope-shield.html" style="text-decoration:none;background:rgba(13,19,34,0.9);border:1px solid rgba(192,132,252,0.35);border-radius:14px;padding:18px;display:block;">
+        <a data-cat="finance" href="scope-shield.html" style="text-decoration:none;background:rgba(13,19,34,0.9);border:1px solid rgba(192,132,252,0.35);border-radius:14px;padding:18px;display:block;">
           <div style="font-size:0.74rem;font-weight:800;color:#c084fc;margin-bottom:4px;">NEW • SCOPE-CREEP &amp; IP ESCROW</div>
           <div style="font-size:1.1rem;font-weight:800;color:#fff;margin-bottom:6px;">📐 ScopeShield Change Pricer</div>
           <div style="font-size:0.83rem;color:#94a3b8;line-height:1.5;">Convert out-of-scope client feature requests into priced Bilateral Change Orders and Conditional IP Release Escrow Certificates.</div>
         </a>
-        <a href="contract-scanner.html" style="text-decoration:none;background:rgba(13,19,34,0.9);border:1px solid rgba(0,240,255,0.25);border-radius:14px;padding:18px;display:block;">
+        <a data-cat="legal" href="contract-scanner.html" style="text-decoration:none;background:rgba(13,19,34,0.9);border:1px solid rgba(0,240,255,0.25);border-radius:14px;padding:18px;display:block;">
           <div style="font-size:0.74rem;font-weight:800;color:#00f0ff;margin-bottom:4px;">MULTI-JURISDICTION LEGAL AUDIT</div>
           <div style="font-size:1.1rem;font-weight:800;color:#fff;margin-bottom:6px;">🛡️ ClauseGuard Contract Scanner</div>
           <div style="font-size:0.83rem;color:#94a3b8;line-height:1.5;">Detect uncapped liability, IP grabs &amp; non-competes across US, UK UCTA 1977, EU GDPR Art. 28 &amp; Indian Contract Act § 27/28.</div>
         </a>
-        <a href="invoice-extractor.html" style="text-decoration:none;background:rgba(13,19,34,0.9);border:1px solid rgba(244,63,94,0.25);border-radius:14px;padding:18px;display:block;">
+        <a data-cat="finance" href="invoice-extractor.html" style="text-decoration:none;background:rgba(13,19,34,0.9);border:1px solid rgba(244,63,94,0.25);border-radius:14px;padding:18px;display:block;">
           <div style="font-size:0.74rem;font-weight:800;color:#fb7185;margin-bottom:4px;">ACCOUNTING &amp; MATH RECONCILIATION</div>
           <div style="font-size:1.1rem;font-weight:800;color:#fff;margin-bottom:6px;">📄 DocuPulse Invoice Extractor</div>
           <div style="font-size:0.83rem;color:#94a3b8;line-height:1.5;">Extract unstructured invoices to clean RFC 4180 CSV/TSV ledgers with automated line-item math &amp; tax discrepancy checks.</div>
         </a>
-        <a href="meeting-followup.html" style="text-decoration:none;background:rgba(13,19,34,0.9);border:1px solid rgba(16,185,129,0.25);border-radius:14px;padding:18px;display:block;">
+        <a data-cat="devsecops" href="meeting-followup.html" style="text-decoration:none;background:rgba(13,19,34,0.9);border:1px solid rgba(16,185,129,0.25);border-radius:14px;padding:18px;display:block;">
           <div style="font-size:0.74rem;font-weight:800;color:#34d399;margin-bottom:4px;">VOICEGUARD DLP &amp; VTT/ICS SYNC</div>
           <div style="font-size:1.1rem;font-weight:800;color:#fff;margin-bottom:6px;">🎙️ EchoStream Meeting Copilot</div>
           <div style="font-size:0.83rem;color:#94a3b8;line-height:1.5;">Turn raw call notes or Zoom/Teams .vtt/.srt transcripts into sanitized recap emails and RFC 5545 iCalendar (.ics) tasks.</div>
         </a>
       </div>
+      <script>
+        (function () {
+          let activeCat = 'all';
+          const searchEl = document.getElementById('portalToolSearch');
+          const cards = Array.from(document.querySelectorAll('#portalToolGrid > a'));
+          const btns = Array.from(document.querySelectorAll('.portal-cat-btn'));
+          function applyFilter() {
+            const q = (searchEl && searchEl.value || '').trim().toLowerCase();
+            cards.forEach(c => {
+              const catOk = activeCat === 'all' || c.dataset.cat === activeCat;
+              const txtOk = !q || (c.textContent || '').toLowerCase().includes(q);
+              c.style.display = (catOk && txtOk) ? 'block' : 'none';
+            });
+          }
+          if (searchEl) {
+            searchEl.addEventListener('input', applyFilter);
+            document.addEventListener('keydown', e => {
+              if (e.key === '/' && document.activeElement !== searchEl && !/INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || '')) {
+                e.preventDefault();
+                searchEl.focus();
+              }
+            });
+          }
+          btns.forEach(b => b.addEventListener('click', () => {
+            activeCat = b.dataset.cat || 'all';
+            btns.forEach(x => {
+              const on = x === b;
+              x.style.background = on ? 'rgba(0,240,255,0.16)' : 'rgba(15,23,42,0.7)';
+              x.style.color = on ? '#00f0ff' : '#cbd5e1';
+              x.style.borderColor = on ? 'rgba(0,240,255,0.55)' : 'rgba(148,163,184,0.3)';
+            });
+            applyFilter();
+          }));
+        })();
+      </script>
 
       <!-- 8 Specialized Statutory, Security & Compliance Calculators Grid -->
       <div style="background:rgba(7,11,20,0.85);border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:20px;margin-bottom:28px;text-align:left;">
