@@ -51,6 +51,7 @@ class TestPortalWebTools(unittest.TestCase):
             "ci-security-gate-generator.html",
             "env-diff-sanitizer.html",
             "csp-security-headers-auditor.html",
+            "sql-pii-guard.html",
             "solutions.html",
             "whitelabel.js",
             "styles.css",
@@ -239,6 +240,7 @@ class TestPortalWebTools(unittest.TestCase):
             ("soc2-policy-generator.html", "RBAC_MATRIX"),
             ("env-diff-sanitizer.html", "ENV_SANITIZER_PATTERNS"),
             ("csp-security-headers-auditor.html", "SECURITY_HEADER_RULES"),
+            ("sql-pii-guard.html", "SQL_PII_PATTERNS"),
             ("license-guides.html", "LICENSE_GUIDE_INDEX"),
             ("sbom-guides.html", "SBOM_GUIDE_INDEX"),
             ("late-pay-guides.html", "LATEPAY_GUIDE_INDEX"),
@@ -307,6 +309,20 @@ class TestPortalWebTools(unittest.TestCase):
         self.assertIn("7deae0c9b78349ccb96e62cf3c56e747", html)
         self.assertIn("FAQPage", html)
         self.assertIn("SECURITY_HEADER_RULES", html)
+        self.assertIn('focusgroup="tablist nomemory"', html)
+        self.assertIn('hidden="until-found"', html)
+        self.assertIn("container-type: inline-size", html)
+        self.assertIn("visually-hidden", html)
+
+    def test_17_sql_pii_guard_rules_and_a11y(self):
+        """Verifies /sql-pii-guard includes PII classifier rules, agent_ro generator, YAML drift gate, beacon, and a11y."""
+        html = (PORTAL_DIR / "sql-pii-guard.html").read_text(encoding="utf-8")
+        self.assertNotIn("\u200b", html)
+        self.assertIn("7deae0c9b78349ccb96e62cf3c56e747", html)
+        self.assertIn("FAQPage", html)
+        self.assertIn("SQL_PII_PATTERNS", html)
+        self.assertIn("agent_ro", html)
+        self.assertIn("pii_classification.yml", html)
         self.assertIn('focusgroup="tablist nomemory"', html)
         self.assertIn('hidden="until-found"', html)
         self.assertIn("container-type: inline-size", html)

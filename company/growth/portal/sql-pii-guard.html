@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Free Postgres PII Guard &amp; AI Agent Allowlist View Generator (100% Client-Side)</title>
+  <meta name="description" content="Classify PostgreSQL schema columns for PII and secrets 100% locally in your browser. Generate explicit agent_ro allowlist SQL views (never SELECT *) and a CI pii_classification.yml drift-prevention manifest for Claude Code, Codex, and MCP.">
+  <meta name="keywords" content="postgres pii scanner, ai coding agent postgres security, mcp postgres read only view, pii masking drift, pg_dump schema classifier, agent_ro allowlist views">
+  <meta name="theme-color" content="#06080d">
+  <link rel="canonical" href="https://itsolutions-global.vercel.app/sql-pii-guard">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://itsolutions-global.vercel.app/sql-pii-guard">
+  <meta property="og:title" content="Postgres PII Guard &amp; AI Agent Allowlist View Generator">
+  <meta property="og:description" content="Paste CREATE TABLE or pg_dump --schema-only locally to generate masked agent_ro SQL views, least-privilege GRANTs, and a CI pii_classification.yml drift gate.">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "NexusShield Postgres PII Guard & Allowlist View Generator",
+        "url": "https://itsolutions-global.vercel.app/sql-pii-guard",
+        "applicationCategory": "SecurityApplication, DeveloperApplication",
+        "operatingSystem": "All",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Does this Postgres PII classifier upload my database schema?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Parsing CREATE TABLE statements, classifying columns, and generating agent_ro SQL views and pii_classification.yml run 100% locally in your browser memory with zero server uploads."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why use an allowlist view schema (agent_ro) instead of blocklist masking?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Blocklist masking drifts silently whenever a migration adds a new PII column like iban or tax_id. Explicit column-list views inside an isolated agent_ro schema exclude new columns by default until a human classifies them."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="feedback.css">
+  <style>
+    .visually-hidden:where(:not(:focus-within, :active)) {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      width: 1px !important;
+      height: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
+    }
+    .skip-link:focus-visible {
+      position: fixed; top: 12px; left: 12px; z-index: 9999;
+      background: #00f0ff; color: #06080d; padding: 10px 16px;
+      border-radius: 8px; font-weight: 700; text-decoration: none;
+    }
+    .spg-wrap { max-width: 1160px; margin: 0 auto; padding: 34px 16px 64px; }
+    .spg-card {
+      background: rgba(13, 19, 34, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 16px;
+      padding: 22px;
+      text-align: left;
+    }
+    .spg-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 18px;
+      margin-top: 22px;
+    }
+    .f-code {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      background: #050811;
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      font-size: 0.88rem;
+      line-height: 1.5;
+      box-sizing: border-box;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      resize: vertical;
+    }
+    .f-code:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 2px solid #00f0ff;
+      outline-offset: 2px;
+    }
+    .btn-primary {
+      min-height: 44px; padding: 10px 18px; border: 0; border-radius: 10px;
+      background: linear-gradient(135deg, #00f0ff, #38bdf8); color: #050811;
+      font-weight: 800; cursor: pointer; font-size: 0.9rem;
+    }
+    .btn-secondary {
+      min-height: 40px; padding: 8px 14px; border-radius: 10px;
+      background: rgba(30, 41, 59, 0.85); color: #e2e8f0;
+      border: 1px solid rgba(148, 163, 184, 0.35); cursor: pointer; font-weight: 600;
+    }
+    .btn-export {
+      min-height: 40px; padding: 8px 14px; border-radius: 10px;
+      background: rgba(16, 185, 129, 0.14); color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.42); cursor: pointer; font-weight: 700;
+    }
+    .opt-list { display: grid; gap: 10px; margin-top: 10px; }
+    .opt-item { display: flex; align-items: center; gap: 10px; font-size: 0.86rem; color: #e2e8f0; cursor: pointer; }
+    .opt-item input { width: 17px; height: 17px; accent-color: #00f0ff; }
+    .kpi-row {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 12px; margin-bottom: 18px;
+    }
+    .kpi-box {
+      background: rgba(5, 8, 17, 0.72); border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 12px; padding: 14px; text-align: center;
+    }
+    .kpi-num { font-size: 1.5rem; font-weight: 800; line-height: 1.2; }
+    .kpi-lbl { font-size: 0.76rem; color: #94a3b8; margin-top: 4px; }
+    .tablist-scroller {
+      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2); margin-bottom: 14px;
+    }
+    .tablist-scroller [role="tab"] {
+      white-space: nowrap; min-height: 40px; padding: 8px 14px; border-radius: 10px;
+      background: rgba(15, 23, 42, 0.75); color: #cbd5e1;
+      border: 1px solid rgba(148, 163, 184, 0.25); font-weight: 700; cursor: pointer;
+    }
+    .tablist-scroller [role="tab"][aria-selected="true"] {
+      background: rgba(0, 240, 255, 0.14); color: #00f0ff; border-color: rgba(0, 240, 255, 0.55);
+    }
+    .tab-panel-inner {
+      background: rgba(5, 8, 17, 0.78); border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 12px; padding: 16px;
+    }
+    .table-wrapper {
+      overflow-x: auto; container-type: inline-size;
+      --label-2: "Type"; --label-3: "Category"; --label-4: "Action"; --label-5: "Rule / Reason";
+    }
+    table.pii-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    table.pii-table caption { text-align: left; font-size: 0.78rem; color: #94a3b8; margin-bottom: 10px; }
+    table.pii-table th, table.pii-table td {
+      padding: 10px 8px; border-bottom: 1px solid rgba(148, 163, 184, 0.16); text-align: left; vertical-align: middle;
+    }
+    table.pii-table thead th { color: #cbd5e1; font-weight: 700; background: rgba(15, 23, 42, 0.8); }
+    .pill {
+      display: inline-block; padding: 3px 9px; border-radius: 99px; font-size: 0.72rem; font-weight: 700;
+    }
+    .p-secret { background: rgba(244, 63, 94, 0.18); color: #fb7185; border: 1px solid rgba(244, 63, 94, 0.45); }
+    .p-pii { background: rgba(245, 158, 11, 0.16); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35); }
+    .p-low { background: rgba(56, 189, 248, 0.16); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.35); }
+    .p-safe { background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35); }
+    select.act-sel {
+      background: #0b1222; color: #f8fafc; border: 1px solid rgba(148, 163, 184, 0.4);
+      border-radius: 8px; padding: 5px 8px; font-size: 0.78rem; font-weight: 700;
+    }
+    @container (width < 600px) {
+      .pii-table, .pii-table thead, .pii-table tbody, .pii-table tr, .pii-table th, .pii-table td { display: block; }
+      .pii-table thead { display: none; }
+      .pii-table tr {
+        margin-block-end: 0.9rem; border: 1px solid rgba(148, 163, 184, 0.22); border-radius: 8px; overflow: hidden;
+      }
+      .pii-table tbody th { background: #0e182d; }
+      .pii-table td:nth-child(2)::before { content: var(--label-2) ": "; font-weight: 700; color: #94a3b8; }
+      .pii-table td:nth-child(3)::before { content: var(--label-3) ": "; font-weight: 700; color: #94a3b8; }
+      .pii-table td:nth-child(4)::before { content: var(--label-4) ": "; font-weight: 700; color: #94a3b8; }
+      .pii-table td:nth-child(5)::before { content: var(--label-5) ": "; font-weight: 700; color: #94a3b8; }
+    }
+    pre.code-out {
+      margin: 0; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.82rem; line-height: 1.55; color: #e2e8f0; white-space: pre-wrap; max-height: 460px; overflow-y: auto;
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
+  <header>
+    <div class="container nav-flex">
+      <a href="index.html" class="brand-link">
+        <div class="brand-logo-symbol">IT</div>
+        <div>
+          <div class="brand-name">IT Solutions Global</div>
+          <span class="brand-sub">Postgres PII Guard &amp; AI Agent Views</span>
+        </div>
+      </a>
+      <div class="nav-actions">
+        <a href="index.html" class="btn-nav">&larr; All Tools</a>
+        <a href="env-diff-sanitizer.html" class="btn-nav">.env Diff Sanitizer</a>
+        <a href="csp-security-headers-auditor.html" class="btn-nav">CSP Auditor</a>
+        <a href="solutions.html" class="btn-nav" style="color:#34d399;border-color:rgba(16,185,129,0.45);font-weight:700;">White-Label &amp; Kits</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="spg-wrap">
+    <div style="text-align:center;">
+      <span style="font-size:0.78rem;font-weight:700;padding:4px 12px;border-radius:99px;background:rgba(0,240,255,0.12);color:#00f0ff;border:1px solid rgba(0,240,255,0.35);">
+        Zero Masking Drift • 100% Client-Side • Zero Uploads
+      </span>
+      <h1 style="font-size:2.05rem;margin:14px 0 10px;">Postgres PII Guard &amp; <span class="gradient-text">AI Agent Allowlist Views</span></h1>
+      <p style="color:#94a3b8;max-width:800px;margin:0 auto;line-height:1.6;">
+        Stop AI coding agents (Claude Code, Codex, MCP) from reading raw PII or hitting stale blocklist masks. Paste <code>CREATE TABLE</code> SQL or <code>pg_dump --schema-only</code> locally to classify columns, generate explicit <code>agent_ro</code> views (never <code>SELECT *</code>), and export a CI <code>pii_classification.yml</code> drift gate.
+      </p>
+    </div>
+
+    <div class="spg-grid">
+      <section class="spg-card" aria-label="Paste Postgres DDL">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <label for="sqlInput" style="font-weight:700;font-size:0.92rem;color:#fff;">1. Paste CREATE TABLE / pg_dump Schema</label>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" id="copyDumpCmdBtn" class="btn-secondary" style="min-height:34px;padding:5px 10px;font-size:0.76rem;">Copy <code>pg_dump</code> Cmd</button>
+            <button type="button" id="loadSqlSampleBtn" class="btn-secondary" style="min-height:34px;padding:5px 12px;font-size:0.78rem;">Load Sample Schema</button>
+          </div>
+        </div>
+        <textarea id="sqlInput" rows="12" class="f-code" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="CREATE TABLE public.users (&#10;  id uuid PRIMARY KEY,&#10;  email text NOT NULL,&#10;  password_hash text NOT NULL&#10;);"></textarea>
+        <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;">
+          <button type="button" id="analyzeSqlBtn" class="btn-primary" style="flex:1;">Classify Schema &amp; Build Views</button>
+          <button type="button" id="copyAuditBtn" class="btn-export">Copy PR Summary</button>
+          <button type="button" id="clearSqlBtn" class="btn-secondary">Clear</button>
+        </div>
+      </section>
+
+      <section class="spg-card" aria-label="Allowlist View Options">
+        <h2 style="margin:0 0 8px;font-size:1.05rem;color:#fff;">2. Allowlist Role &amp; View Options</h2>
+        <p style="font-size:0.83rem;color:#94a3b8;margin:0 0 10px;">Configure the isolated schema and least-privilege Postgres role for MCP / AI agents:</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div>
+            <label for="roSchema" style="display:block;font-size:0.78rem;font-weight:700;color:#cbd5e1;margin-bottom:4px;">Allowlist Schema</label>
+            <input id="roSchema" type="text" class="f-code" style="padding:8px 10px;" value="agent_ro">
+          </div>
+          <div>
+            <label for="roRole" style="display:block;font-size:0.78rem;font-weight:700;color:#cbd5e1;margin-bottom:4px;">Agent Read-Only Role</label>
+            <input id="roRole" type="text" class="f-code" style="padding:8px 10px;" value="agent_mcp">
+          </div>
+        </div>
+        <div class="opt-list">
+          <label class="opt-item"><input type="checkbox" id="optIncludeTimeout" checked> Enforce <code>statement_timeout = '5s'</code> &amp; read-only transaction default</label>
+          <label class="opt-item"><input type="checkbox" id="optRevokePublic" checked> Include <code>REVOKE ALL ON SCHEMA public</code> hardening block</label>
+          <label class="opt-item"><input type="checkbox" id="optHashPii"> Use deterministic <code>md5()</code> hash for masked PII (keeps joins intact)</label>
+          <label class="opt-item"><input type="checkbox" id="optLimitViews"> Cap default demo comment with row-limit guidance</label>
+        </div>
+      </section>
+    </div>
+
+    <section class="spg-card" style="margin-top:20px;" aria-label="Classification Results and Generated Outputs">
+      <div id="spgStatus" role="status" aria-live="polite" style="font-size:0.84rem;color:#34d399;margin-bottom:12px;"></div>
+
+      <div class="kpi-row">
+        <div class="kpi-box"><div class="kpi-num" id="kpiTables" style="color:#00f0ff;">0</div><div class="kpi-lbl">Tables Parsed</div></div>
+        <div class="kpi-box"><div class="kpi-num" id="kpiCols" style="color:#f8fafc;">0</div><div class="kpi-lbl">Total Columns</div></div>
+        <div class="kpi-box"><div class="kpi-num" id="kpiSecrets" style="color:#fb7185;">0</div><div class="kpi-lbl">Secrets Excluded</div></div>
+        <div class="kpi-box"><div class="kpi-num" id="kpiPii" style="color:#fbbf24;">0</div><div class="kpi-lbl">PII Masked</div></div>
+        <div class="kpi-box"><div class="kpi-num" id="kpiSafe" style="color:#34d399;">0</div><div class="kpi-lbl">Safe Exposed</div></div>
+      </div>
+
+      <div class="tablist-scroller" role="tablist" focusgroup="tablist nomemory" aria-label="Schema guard views">
+        <button type="button" role="tab" id="tab-cols" aria-selected="true" focusgroupstart>1. Column Classification</button>
+        <button type="button" role="tab" id="tab-sql" aria-selected="false">2. agent_ro Views SQL</button>
+        <button type="button" role="tab" id="tab-yaml" aria-selected="false">3. pii_classification.yml</button>
+        <button type="button" role="tab" id="tab-md" aria-selected="false">4. PR / Audit Report</button>
+      </div>
+
+      <div class="tab-panels-stack">
+        <div role="tabpanel" id="panel-cols" aria-labelledby="tab-cols">
+          <div class="tab-panel-inner">
+            <div tabindex="0" role="region" aria-labelledby="piiTableCaption" class="table-wrapper">
+              <table class="pii-table">
+                <caption id="piiTableCaption">Classified PostgreSQL columns — override any KEEP / MASK / EXCLUDE policy to regenerate SQL &amp; YAML immediately</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">table.column</th>
+                    <th scope="col">Type</th>
+                    <th scope="col">Category</th>
+                    <th scope="col">Policy Action</th>
+                    <th scope="col">Detection Reason</th>
+                  </tr>
+                </thead>
+                <tbody id="piiTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div role="tabpanel" id="panel-sql" aria-labelledby="tab-sql" hidden="until-found">
+          <div class="tab-panel-inner">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+              <span style="font-size:0.84rem;color:#cbd5e1;">Explicit allowlist views &amp; least-privilege role setup (no <code>SELECT *</code>)</span>
+              <div style="display:flex;gap:8px;">
+                <button type="button" id="copySqlBtn" class="btn-export">Copy SQL</button>
+                <button type="button" id="downloadSqlBtn" class="btn-export">Download agent_ro_views.sql</button>
+              </div>
+            </div>
+            <pre id="outSql" class="code-out"></pre>
+          </div>
+        </div>
+
+        <div role="tabpanel" id="panel-yaml" aria-labelledby="tab-yaml" hidden="until-found">
+          <div class="tab-panel-inner">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+              <span style="font-size:0.84rem;color:#cbd5e1;">Commit as <code>pii_classification.yml</code> to block unclassified columns in CI</span>
+              <div style="display:flex;gap:8px;">
+                <button type="button" id="copyYamlBtn" class="btn-export">Copy YAML</button>
+                <button type="button" id="downloadYamlBtn" class="btn-export">Download pii_classification.yml</button>
+              </div>
+            </div>
+            <pre id="outYaml" class="code-out"></pre>
+          </div>
+        </div>
+
+        <div role="tabpanel" id="panel-md" aria-labelledby="tab-md" hidden="until-found">
+          <div class="tab-panel-inner">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+              <span style="font-size:0.84rem;color:#cbd5e1;">Markdown report ready for PR descriptions or security review tickets</span>
+              <button type="button" id="copyMdBtn" class="btn-export">Copy Markdown</button>
+            </div>
+            <pre id="outMd" class="code-out"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="spg-card" style="margin-top:20px;">
+      <h2 style="margin:0 0 8px;font-size:1.1rem;color:#fff;">Why Invert Blocklist Masking into Allowlist Views?</h2>
+      <p style="color:#94a3b8;font-size:0.88rem;line-height:1.6;margin:0;">
+        Tools like Greenmask or <code>postgresql_anonymizer</code> only mask columns listed in config. Three months later, a migration adds <code>payout_iban</code> or <code>support_phone</code> and AI agents see raw customer data inside LLM prompts. With an explicit <code>agent_ro</code> view schema (zero <code>SELECT *</code>) plus a committed <code>pii_classification.yml</code> CI check, new columns remain invisible by default until explicitly reviewed.
+        <br><br>
+        Part of the MIT-licensed <a href="https://github.com/itsolutions-global/it-solutions-suite" style="color:#00f0ff;">IT Solutions Global Suite</a>. Check our <a href="env-diff-sanitizer.html" style="color:#00f0ff;">.env Diff Sanitizer</a> and <a href="csp-security-headers-auditor.html" style="color:#00f0ff;">CSP Header Auditor</a>.
+      </p>
+    </section>
+  </main>
+
+  <script src="whitelabel.js"></script>
+  <script src="feedback.js"></script>
+  <script>
+    const SQL_PII_PATTERNS = [
+      { category: 'SECRET', action: 'EXCLUDE', re: /(?:^|_)(?:password|passwd|pwd|pass_hash|password_hash|salt|secret|token|refresh_token|access_token|api_key|private_key|otp|mfa_secret|recovery_code|session_id|webhook_secret)(?:$|_)/i, reason: 'Credential / secret token' },
+      { category: 'PII-HIGH', action: 'EXCLUDE', re: /(?:^|_)(?:ssn|sin|nin|tax_id|tin|ein|vat_id|pan|aadhaar|passport|license_no|drivers_license|iban|bic|swift|routing_number|account_number|bank_account|card_number|pan_last4|cvv|cvc)(?:$|_)/i, reason: 'Regulated ID / financial PII' },
+      { category: 'PII-HIGH', action: 'MASK', re: /(?:^|_)(?:email|email_address|phone|phone_number|mobile|whatsapp|dob|date_of_birth|birth_date|street|address|address_line|home_address|billing_address|postal_code|zip_code|ip|ip_address|client_ip|user_agent)(?:$|_)/i, reason: 'Direct contact / location identifier' },
+      { category: 'PII-LOW', action: 'MASK', re: /(?:^|_)(?:first_name|last_name|full_name|legal_name|display_name|contact_name|username|handle)(?:$|_)/i, reason: 'Personal name / handle' }
+    ];
+
+    let parsedColumns = [];
+    let generated = { sql: '', yaml: '', md: '' };
+
+    function safeIdent(raw, fallback) {
+      const cleaned = (raw || '').replace(/[^a-zA-Z0-9_]/g, '').toLowerCase();
+      return cleaned || fallback;
+    }
+
+    function classifyColumn(colName) {
+      for (const rule of SQL_PII_PATTERNS) {
+        if (rule.re.test(colName)) {
+          return { category: rule.category, action: rule.action, reason: rule.reason };
+        }
+      }
+      return { category: 'SAFE', action: 'KEEP', reason: 'Non-PII operational field' };
+    }
+
+    function parseSchemaSql(raw) {
+      const cols = [];
+      const text = (raw || '').replace(/--.*$/gm, '');
+      const tableRe = /CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?(?:["`]?([a-zA-Z0-9_]+)["`]?\.)?["`]?([a-zA-Z0-9_]+)["`]?\s*\(([\s\S]*?)\)\s*;/gi;
+      let match;
+      while ((match = tableRe.exec(text)) !== null) {
+        const schema = (match[1] || 'public').toLowerCase();
+        const table = match[2].toLowerCase();
+        const body = match[3];
+        const lines = [];
+        let buf = '';
+        let depth = 0;
+        for (const ch of body) {
+          if (ch === '(') depth++;
+          else if (ch === ')') depth = Math.max(0, depth - 1);
+          if (ch === ',' && depth === 0) {
+            lines.push(buf.trim());
+            buf = '';
+          } else {
+            buf += ch;
+          }
+        }
+        if (buf.trim()) lines.push(buf.trim());
+
+        for (const item of lines) {
+          if (!item) continue;
+          if (/^(?:CONSTRAINT|PRIMARY\s+KEY|UNIQUE|FOREIGN\s+KEY|CHECK|EXCLUDE)\b/i.test(item)) continue;
+          const m = item.match(/^["`]?([a-zA-Z0-9_]+)["`]?\s+([a-zA-Z0-9_]+(?:\s*\([^)]+\))?(?:\[\])?)/);
+          if (!m) continue;
+          const colName = m[1].toLowerCase();
+          const colType = m[2].toLowerCase();
+          const cls = classifyColumn(colName);
+          cols.push({
+            schema,
+            table,
+            column: colName,
+            type: colType,
+            category: cls.category,
+            action: cls.action,
+            reason: cls.reason
+          });
+        }
+      }
+      return cols;
+    }
+
+    function maskExpression(col) {
+      const hashPii = document.getElementById('optHashPii').checked;
+      const ident = '"' + col.column + '"';
+      if (hashPii) {
+        return `md5(COALESCE(${ident}::text, '')) AS ${ident}`;
+      }
+      if (/email/i.test(col.column)) return `'***@redacted.local' AS ${ident}`;
+      if (/phone|mobile/i.test(col.column)) return `'***-***-0000' AS ${ident}`;
+      if (/ip/i.test(col.column)) return `'0.0.0.0'::text AS ${ident}`;
+      return `'[REDACTED]' AS ${ident}`;
+    }
+
+    function buildOutputs() {
+      const roSchema = safeIdent(document.getElementById('roSchema').value, 'agent_ro');
+      const roRole = safeIdent(document.getElementById('roRole').value, 'agent_mcp');
+      const includeTimeout = document.getElementById('optIncludeTimeout').checked;
+      const revokePublic = document.getElementById('optRevokePublic').checked;
+      const limitComment = document.getElementById('optLimitViews').checked;
+
+      const byTable = new Map();
+      let secrets = 0, piiMasked = 0, safeExposed = 0;
+      for (const c of parsedColumns) {
+        const key = `${c.schema}.${c.table}`;
+        if (!byTable.has(key)) byTable.set(key, { schema: c.schema, table: c.table, cols: [] });
+        byTable.get(key).cols.push(c);
+        if (c.action === 'EXCLUDE') secrets++;
+        else if (c.action === 'MASK') piiMasked++;
+        else safeExposed++;
+      }
+
+      document.getElementById('kpiTables').textContent = byTable.size;
+      document.getElementById('kpiCols').textContent = parsedColumns.length;
+      document.getElementById('kpiSecrets').textContent = secrets;
+      document.getElementById('kpiPii').textContent = piiMasked;
+      document.getElementById('kpiSafe').textContent = safeExposed;
+
+      const sqlLines = [
+        `-- Generated by NexusShield Postgres PII Guard (100% client-side)`,
+        `-- Explicit allowlist views prevent masking drift: newly migrated columns stay hidden until added here.`,
+        ``,
+        `CREATE SCHEMA IF NOT EXISTS ${roSchema};`,
+        ``,
+        `DO $$`,
+        `BEGIN`,
+        `  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = '${roRole}') THEN`,
+        `    CREATE ROLE ${roRole} NOLOGIN;`,
+        `  END IF;`,
+        `END$$;`,
+        ``
+      ];
+      if (revokePublic) {
+        sqlLines.push(
+          `REVOKE ALL ON SCHEMA public FROM ${roRole};`,
+          `REVOKE ALL ON ALL TABLES IN SCHEMA public FROM ${roRole};`,
+          ``
+        );
+      }
+      if (includeTimeout) {
+        sqlLines.push(
+          `ALTER ROLE ${roRole} SET default_transaction_read_only = on;`,
+          `ALTER ROLE ${roRole} SET statement_timeout = '5s';`,
+          `ALTER ROLE ${roRole} SET search_path = ${roSchema};`,
+          ``
+        );
+      }
+
+      const yamlLines = [
+        `# Commit as pii_classification.yml — fail CI when a migration introduces an unclassified column.`,
+        `version: 1`,
+        `allowlist_schema: ${roSchema}`,
+        `tables:`
+      ];
+
+      const mdLines = [
+        `### Postgres PII Guard & AI Agent Allowlist Audit`,
+        `- **Tables Parsed:** ${byTable.size} | **Columns:** ${parsedColumns.length}`,
+        `- **Excluded:** ${secrets} | **Masked:** ${piiMasked} | **Exposed (Safe):** ${safeExposed}`,
+        `- **Isolated Schema / Role:** \`${roSchema}\` / \`${roRole}\``,
+        ``
+      ];
+
+      for (const [, tbl] of byTable) {
+        const exposedCols = tbl.cols.filter(c => c.action !== 'EXCLUDE');
+        sqlLines.push(`-- Allowlist view for ${tbl.schema}.${tbl.table}`);
+        if (exposedCols.length === 0) {
+          sqlLines.push(`-- (All columns excluded — view omitted)`);
+        } else {
+          sqlLines.push(`CREATE OR REPLACE VIEW ${roSchema}.${tbl.table} AS`);
+          sqlLines.push(`SELECT`);
+          exposedCols.forEach((c, i) => {
+            const expr = c.action === 'MASK' ? maskExpression(c) : `"${c.column}"`;
+            const comma = i < exposedCols.length - 1 ? ',' : '';
+            sqlLines.push(`  ${expr}${comma}`);
+          });
+          sqlLines.push(`FROM ${tbl.schema}.${tbl.table}${limitComment ? ' -- Add WHERE / LIMIT in MCP query layer' : ''};`);
+        }
+        sqlLines.push(``);
+
+        yamlLines.push(`  ${tbl.schema}.${tbl.table}:`);
+        for (const c of tbl.cols) {
+          yamlLines.push(`    ${c.column}:`);
+          yamlLines.push(`      classification: ${c.category.toLowerCase()}`);
+          yamlLines.push(`      action: ${c.action.toLowerCase()}`);
+        }
+
+        const exc = tbl.cols.filter(c => c.action === 'EXCLUDE').map(c => c.column);
+        const msk = tbl.cols.filter(c => c.action === 'MASK').map(c => c.column);
+        mdLines.push(`- **\`${tbl.schema}.${tbl.table}\`**: Excluded=[${exc.join(', ') || 'none'}], Masked=[${msk.join(', ') || 'none'}]`);
+      }
+
+      sqlLines.push(
+        `GRANT USAGE ON SCHEMA ${roSchema} TO ${roRole};`,
+        `GRANT SELECT ON ALL TABLES IN SCHEMA ${roSchema} TO ${roRole};`
+      );
+
+      generated.sql = sqlLines.join('\n');
+      generated.yaml = yamlLines.join('\n');
+      generated.md = mdLines.join('\n');
+
+      document.getElementById('outSql').textContent = generated.sql;
+      document.getElementById('outYaml').textContent = generated.yaml;
+      document.getElementById('outMd').textContent = generated.md;
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('piiTableBody');
+      tbody.innerHTML = '';
+      parsedColumns.forEach((col, idx) => {
+        const tr = document.createElement('tr');
+        const th = document.createElement('th');
+        th.scope = 'row';
+        th.textContent = `${col.table}.${col.column}`;
+
+        const tdType = document.createElement('td');
+        tdType.textContent = col.type;
+
+        const tdCat = document.createElement('td');
+        const badge = document.createElement('span');
+        const clsMap = { 'SECRET': 'p-secret', 'PII-HIGH': 'p-pii', 'PII-LOW': 'p-low', 'SAFE': 'p-safe' };
+        badge.className = 'pill ' + (clsMap[col.category] || 'p-safe');
+        badge.textContent = col.category;
+        tdCat.appendChild(badge);
+
+        const tdAct = document.createElement('td');
+        const sel = document.createElement('select');
+        sel.className = 'act-sel';
+        sel.setAttribute('aria-label', `Policy for ${col.table}.${col.column}`);
+        ['KEEP', 'MASK', 'EXCLUDE'].forEach(optVal => {
+          const o = document.createElement('option');
+          o.value = optVal;
+          o.textContent = optVal;
+          if (col.action === optVal) o.selected = true;
+          sel.appendChild(o);
+        });
+        sel.addEventListener('change', e => {
+          parsedColumns[idx].action = e.target.value;
+          buildOutputs();
+        });
+        tdAct.appendChild(sel);
+
+        const tdReason = document.createElement('td');
+        tdReason.style.color = '#94a3b8';
+        tdReason.textContent = col.reason;
+
+        tr.append(th, tdType, tdCat, tdAct, tdReason);
+        tbody.appendChild(tr);
+      });
+    }
+
+    function analyze() {
+      parsedColumns = parseSchemaSql(document.getElementById('sqlInput').value);
+      renderTable();
+      buildOutputs();
+      document.getElementById('spgStatus').textContent = parsedColumns.length
+        ? `Classified ${parsedColumns.length} column(s) locally — zero bytes sent to any server.`
+        : 'Paste one or more CREATE TABLE statements ending with ";" to analyze.';
+    }
+
+    function loadSample() {
+      document.getElementById('sqlInput').value = [
+        `CREATE TABLE public.users (`,
+        `  id uuid PRIMARY KEY,`,
+        `  org_id uuid NOT NULL,`,
+        `  email text NOT NULL,`,
+        `  full_name text,`,
+        `  phone_number text,`,
+        `  password_hash text NOT NULL,`,
+        `  api_key text,`,
+        `  plan text NOT NULL DEFAULT 'free',`,
+        `  created_at timestamptz NOT NULL DEFAULT now()`,
+        `);`,
+        ``,
+        `CREATE TABLE public.payout_accounts (`,
+        `  id uuid PRIMARY KEY,`,
+        `  user_id uuid NOT NULL,`,
+        `  iban text NOT NULL,`,
+        `  tax_id text,`,
+        `  currency char(3) NOT NULL DEFAULT 'USD',`,
+        `  status text NOT NULL DEFAULT 'active'`,
+        `);`
+      ].join('\n');
+      analyze();
+    }
+
+    // Accessible tab switching
+    const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        tabs.forEach(t => {
+          const active = t === tab;
+          t.setAttribute('aria-selected', active ? 'true' : 'false');
+          const panel = document.getElementById(t.getAttribute('aria-controls') || t.id.replace('tab-', 'panel-'));
+          if (panel) {
+            if (active) panel.removeAttribute('hidden');
+            else panel.setAttribute('hidden', 'until-found');
+          }
+        });
+      });
+    });
+
+    function downloadText(filename, text) {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    function flashCopy(btn, text, msg) {
+      navigator.clipboard.writeText(text || '');
+      document.getElementById('spgStatus').textContent = msg;
+      if (!btn) return;
+      const prev = btn.textContent;
+      btn.textContent = 'Copied! \u2713';
+      setTimeout(() => { btn.textContent = prev; }, 1600);
+    }
+
+    document.getElementById('analyzeSqlBtn').addEventListener('click', analyze);
+    document.getElementById('loadSqlSampleBtn').addEventListener('click', loadSample);
+    document.getElementById('clearSqlBtn').addEventListener('click', () => {
+      document.getElementById('sqlInput').value = '';
+      analyze();
+    });
+    ['roSchema', 'roRole', 'optIncludeTimeout', 'optRevokePublic', 'optHashPii', 'optLimitViews'].forEach(id => {
+      const el = document.getElementById(id);
+      el.addEventListener(el.type === 'text' ? 'input' : 'change', buildOutputs);
+    });
+    document.getElementById('copyDumpCmdBtn').addEventListener('click', e => {
+      flashCopy(e.currentTarget, 'pg_dump --schema-only --no-owner --no-privileges "$DATABASE_URL"', 'Copied pg_dump --schema-only command.');
+    });
+    document.getElementById('copyAuditBtn').addEventListener('click', e => flashCopy(e.currentTarget, generated.md, 'Copied PR / Audit Markdown summary.'));
+    document.getElementById('copySqlBtn').addEventListener('click', e => flashCopy(e.currentTarget, generated.sql, 'Copied agent_ro allowlist SQL.'));
+    document.getElementById('downloadSqlBtn').addEventListener('click', () => downloadText('agent_ro_views.sql', generated.sql));
+    document.getElementById('copyYamlBtn').addEventListener('click', e => flashCopy(e.currentTarget, generated.yaml, 'Copied pii_classification.yml manifest.'));
+    document.getElementById('downloadYamlBtn').addEventListener('click', () => downloadText('pii_classification.yml', generated.yaml));
+    document.getElementById('copyMdBtn').addEventListener('click', e => flashCopy(e.currentTarget, generated.md, 'Copied Markdown report.'));
+
+    window.addEventListener('DOMContentLoaded', loadSample);
+  </script>
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "7deae0c9b78349ccb96e62cf3c56e747"}'></script>
+</body>
+</html>
