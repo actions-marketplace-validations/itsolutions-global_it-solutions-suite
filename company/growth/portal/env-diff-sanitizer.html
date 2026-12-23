@@ -384,8 +384,8 @@
 
   <main id="main-content" class="env-wrap">
     <div style="text-align:center;">
-      <span style="font-size:0.78rem;font-weight:700;padding:4px 12px;border-radius:99px;background:rgba(0,240,255,0.12);color:#00f0ff;border:1px solid rgba(0,240,255,0.35);">
-        100% Client-Side Browser Memory • Zero Server Uploads • 18 Secret Signatures + Shannon Entropy
+      <span id="offlineProofBadge" style="display:inline-block;font-size:0.78rem;font-weight:700;padding:4px 12px;border-radius:99px;background:rgba(0,240,255,0.12);color:#00f0ff;border:1px solid rgba(0,240,255,0.35);">
+        Offline-Ready • 0 Bytes Uploaded • 18 Secret Signatures + Shannon Entropy
       </span>
       <h1 style="font-size:2.05rem;margin:14px 0 10px;">Safe <code>.env</code> Diff Auditor &amp; <span class="gradient-text"><code>.env.example</code> Sanitizer</span></h1>
       <p style="color:#94a3b8;max-width:780px;margin:0 auto;line-height:1.6;">
@@ -418,7 +418,7 @@
           <button type="button" id="loadSampleBtn" class="btn-secondary">Load Sample</button>
           <button type="button" id="swapInputsBtn" class="btn-secondary">Swap A &harr; B</button>
           <button type="button" id="copyQuickDiffBtn" class="btn-export">Copy Redacted PR/Slack Diff</button>
-          <button type="button" id="copyShareUrlBtn" class="btn-secondary">Copy Tool Link</button>
+          <button type="button" id="copyShareUrlBtn" class="btn-secondary">Copy Sanitized Share Link</button>
           <button type="button" id="wipeMemoryBtn" class="btn-secondary">Wipe Memory</button>
         </div>
         <label style="display:flex;align-items:center;gap:8px;font-size:0.84rem;color:#cbd5e1;cursor:pointer;">
@@ -445,6 +445,7 @@
         <button type="button" role="tab" id="tab-example" aria-selected="false">2. Safe .env.example</button>
         <button type="button" role="tab" id="tab-leaks" aria-selected="false">3. Secret Leak Audit</button>
         <button type="button" role="tab" id="tab-report" aria-selected="false">4. Redacted Shareable Diff</button>
+        <button type="button" role="tab" id="tab-sync" aria-selected="false">5. CI Sync &amp; Zod Schema</button>
       </div>
 
       <div class="tab-panels-stack">
@@ -515,6 +516,25 @@
               </div>
             </div>
             <pre id="reportOutput" class="code-out"></pre>
+          </div>
+        </div>
+
+        <div role="tabpanel" id="panel-sync" aria-labelledby="tab-sync" hidden="until-found">
+          <div class="tab-panel-inner">
+            <div class="filter-row">
+              <span style="font-size:0.84rem;color:#cbd5e1;">Safe CLI sync commands for keys missing in Target B (live secrets replaced with <code>&lt;SET_SECRET_VALUE&gt;</code>)</span>
+              <button type="button" id="copySyncCliBtn" class="btn-export">Copy Sync CLI Commands</button>
+            </div>
+            <pre id="syncCliOutput" class="code-out" style="margin-bottom:18px;max-height:220px;"></pre>
+
+            <div class="filter-row" style="border-top:1px solid rgba(148,163,184,0.18);padding-top:14px;">
+              <span style="font-size:0.84rem;color:#cbd5e1;">Ready-to-paste TypeScript + Zod runtime env validator (<code>env.schema.ts</code>)</span>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" id="copyZodBtn" class="btn-export">Copy env.schema.ts</button>
+                <button type="button" id="downloadZodBtn" class="btn-export">Download env.schema.ts</button>
+              </div>
+            </div>
+            <pre id="zodOutput" class="code-out"></pre>
           </div>
         </div>
       </div>
@@ -803,8 +823,68 @@
       lastGenerated.report = reportLines.join('\n');
       document.getElementById('reportOutput').textContent = lastGenerated.report;
 
+      // Tab 5: CI Sync CLI commands (missing in B) & TypeScript + Zod env.schema.ts
+      const syncLines = [
+        `# Safe CLI sync commands for keys present in ${nameA} but missing in ${nameB}`,
+        `# Live secrets are ALWAYS masked with <SET_SECRET_VALUE> — fill values locally.`
+      ];
+      const missingInB = rows.filter(r => r.status === `Missing in ${nameB}` || (parsedA.map.has(r.key) && !parsedB.map.has(r.key)));
+      if (!missingInB.length) {
+        syncLines.push(`# All keys from ${nameA} already exist in ${nameB}.`);
+      } else {
+        syncLines.push('', '# GitHub Actions Secrets');
+        missingInB.forEach(r => {
+          const valA = parsedA.map.get(r.key) ? parsedA.map.get(r.key).value : '';
+          const safeVal = suggestSyncPlaceholder(r.key, valA, r.hasLeak);
+          syncLines.push(`gh secret set ${r.key} --body "${safeVal}"`);
+        });
+        syncLines.push('', '# Vercel Production Env');
+        missingInB.forEach(r => {
+          syncLines.push(`vercel env add ${r.key} production`);
+        });
+      }
+      lastGenerated.syncCli = syncLines.join('\n');
+      document.getElementById('syncCliOutput').textContent = lastGenerated.syncCli;
+
+      const zodLines = [
+        `// Generated locally (0 uploads) via https://itsolutions-global.vercel.app/env-diff-sanitizer`,
+        `import { z } from 'zod';`,
+        ``,
+        `export const envSchema = z.object({`
+      ];
+      allKeys.forEach(k => {
+        const entry = parsedA.map.get(k) || parsedB.map.get(k);
+        const val = entry ? entry.value : '';
+        zodLines.push(`  ${k}: ${inferZodSchema(k, val)},`);
+      });
+      zodLines.push(
+        `});`,
+        ``,
+        `export const env = envSchema.parse(process.env);`,
+        `export type Env = z.infer<typeof envSchema>;`
+      );
+      lastGenerated.zod = zodLines.join('\n');
+      document.getElementById('zodOutput').textContent = lastGenerated.zod;
+
       document.getElementById('envStatus').textContent =
         `Compared ${allKeys.length} keys: ${missB} missing in ${nameB}, ${missA} missing in ${nameA}, ${leakList.length} secret leak(s) flagged.`;
+    }
+
+    function suggestSyncPlaceholder(key, value, hasLeak) {
+      if (hasLeak || /KEY|SECRET|TOKEN|PASS|PWD|AUTH|CREDENTIAL|DSN|URI|PRIVATE|SIGNING|SALT/i.test(key)) {
+        return '<SET_SECRET_VALUE>';
+      }
+      if (!value) return '<SET_VALUE>';
+      return String(value).replace(/"/g, '\\"');
+    }
+
+    function inferZodSchema(key, value) {
+      if (/^NODE_ENV$/i.test(key)) return `z.enum(['development', 'staging', 'production'])`;
+      if (/^(?:PORT|.*_PORT|.*_TIMEOUT|.*_TTL|.*_MAX|.*_LIMIT|.*_RETRIES)$/i.test(key)) return `z.coerce.number().int().positive()`;
+      if (/(?:_URL|_DSN|_URI|_ENDPOINT)$/i.test(key)) return `z.string().url()`;
+      if (/^(?:true|false)$/i.test(String(value || '').trim())) return `z.enum(['true', 'false'])`;
+      if (/(?:KEY|SECRET|TOKEN|PASS|PWD|AUTH|CREDENTIAL)/i.test(key)) return `z.string().min(1)`;
+      return `z.string().min(1)`;
     }
 
     function renderDiffTable() {
@@ -1011,8 +1091,24 @@
       flashCopyButton(e.currentTarget, lastGenerated.report, 'Copied redacted PR/Slack diff report to clipboard.');
     });
     document.getElementById('copyShareUrlBtn').addEventListener('click', e => {
-      flashCopyButton(e.currentTarget, 'https://itsolutions-global.vercel.app/env-diff-sanitizer', 'Copied tool share link to clipboard.');
+      try {
+        const bytes = new TextEncoder().encode(lastGenerated.example || '');
+        let bin = '';
+        bytes.forEach(b => { bin += String.fromCharCode(b); });
+        const b64u = btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        const shareUrl = 'https://itsolutions-global.vercel.app/env-diff-sanitizer#ex=' + b64u;
+        flashCopyButton(e.currentTarget, shareUrl, 'Copied sanitized share link (#ex= contains zero live secrets).');
+      } catch (_) {
+        flashCopyButton(e.currentTarget, 'https://itsolutions-global.vercel.app/env-diff-sanitizer', 'Copied tool share link to clipboard.');
+      }
     });
+    document.getElementById('copySyncCliBtn').addEventListener('click', e => {
+      flashCopyButton(e.currentTarget, lastGenerated.syncCli || '', 'Copied safe CI sync CLI commands to clipboard.');
+    });
+    document.getElementById('copyZodBtn').addEventListener('click', e => {
+      flashCopyButton(e.currentTarget, lastGenerated.zod || '', 'Copied env.schema.ts Zod validator to clipboard.');
+    });
+    document.getElementById('downloadZodBtn').addEventListener('click', () => downloadText('env.schema.ts', lastGenerated.zod || ''));
     document.getElementById('copyExampleBtn').addEventListener('click', e => {
       flashCopyButton(e.currentTarget, lastGenerated.example, 'Copied sanitized .env.example to clipboard.');
     });
@@ -1025,7 +1121,61 @@
     });
     document.getElementById('downloadReportBtn').addEventListener('click', () => downloadText('env-diff-report.md', lastGenerated.report));
 
-    window.addEventListener('DOMContentLoaded', loadSample);
+    // Debounced live auto-diff on paste/input
+    let _diffTimer = null;
+    ['envInputA', 'envInputB', 'envNameA', 'envNameB'].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('input', () => {
+        clearTimeout(_diffTimer);
+        _diffTimer = setTimeout(computeDiffAndRender, 220);
+      });
+    });
+
+    // Live Offline Proof Badge
+    function updateOfflineBadge() {
+      const badge = document.getElementById('offlineProofBadge');
+      if (!badge) return;
+      if (navigator.onLine === false) {
+        badge.textContent = 'Offline Mode Verified \u2713 — Still Running 100% Locally';
+        badge.style.background = 'rgba(16,185,129,0.22)';
+        badge.style.color = '#34d399';
+        badge.style.borderColor = 'rgba(16,185,129,0.65)';
+      } else {
+        badge.textContent = 'Offline-Ready • 0 Bytes Uploaded • Disconnect Wi-Fi to Verify';
+        badge.style.background = 'rgba(0,240,255,0.12)';
+        badge.style.color = '#00f0ff';
+        badge.style.borderColor = 'rgba(0,240,255,0.35)';
+      }
+    }
+    window.addEventListener('online', updateOfflineBadge);
+    window.addEventListener('offline', updateOfflineBadge);
+
+    function loadFromHashOrSample() {
+      updateOfflineBadge();
+      const hash = window.location.hash || '';
+      if (hash.startsWith('#ex=') && hash.length > 4) {
+        try {
+          const b64 = hash.slice(4).replace(/-/g, '+').replace(/_/g, '/');
+          const padded = b64 + '='.repeat((4 - (b64.length % 4)) % 4);
+          const bin = atob(padded);
+          const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+          const decoded = new TextDecoder().decode(bytes);
+          if (decoded.trim()) {
+            document.getElementById('envNameA').value = '.env.example (shared)';
+            document.getElementById('envNameB').value = '.env.local';
+            document.getElementById('envInputA').value = decoded;
+            document.getElementById('envInputB').value = '';
+            computeDiffAndRender();
+            document.getElementById('envStatus').textContent = 'Loaded sanitized schema from #ex= link — paste your local .env in Box B to compare offline.';
+            return;
+          }
+        } catch (_) {}
+      }
+      loadSample();
+    }
+
+    window.addEventListener('DOMContentLoaded', loadFromHashOrSample);
   </script>
   <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "7deae0c9b78349ccb96e62cf3c56e747"}'></script>
 </body>

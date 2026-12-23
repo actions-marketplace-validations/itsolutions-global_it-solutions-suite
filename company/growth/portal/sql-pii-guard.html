@@ -529,6 +529,11 @@
         `GRANT SELECT ON ALL TABLES IN SCHEMA ${roSchema} TO ${roRole};`
       );
 
+      mdLines.push(
+        ``,
+        `*Generated locally (zero uploads) via [NexusShield Postgres PII Guard](https://itsolutions-global.vercel.app/sql-pii-guard)*`
+      );
+
       generated.sql = sqlLines.join('\n');
       generated.yaml = yamlLines.join('\n');
       generated.md = mdLines.join('\n');
