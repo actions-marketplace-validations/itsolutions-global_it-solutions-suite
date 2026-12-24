@@ -323,6 +323,8 @@ class TestPortalWebTools(unittest.TestCase):
         self.assertIn("SQL_PII_PATTERNS", html)
         self.assertIn("agent_ro", html)
         self.assertIn("pii_classification.yml", html)
+        self.assertIn("sql-pii-drift-check.yml", html)
+        self.assertIn("offlineProofBadge", html)
         self.assertIn('focusgroup="tablist nomemory"', html)
         self.assertIn('hidden="until-found"', html)
         self.assertIn("container-type: inline-size", html)
