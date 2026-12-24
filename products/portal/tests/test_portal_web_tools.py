@@ -356,6 +356,19 @@ class TestPortalWebTools(unittest.TestCase):
         idx_html = (PORTAL_DIR / "index.html").read_text(encoding="utf-8")
         self.assertIn("portalToolSearch", idx_html)
 
+    def test_19_secret_scanner_plg_ci_and_offline_upgrades(self):
+        """Verifies /secret-scanner includes 18-pattern badge, offlineProofBadge, local file loader, JSON/CI tab, download, and micro-feedback mount."""
+        html = (PORTAL_DIR / "secret-scanner.html").read_text(encoding="utf-8")
+        self.assertNotIn("\u200b", html)
+        self.assertIn("18 Credential Signatures", html)
+        self.assertIn("offlineProofBadge", html)
+        self.assertIn("secFileInput", html)
+        self.assertIn("secTab-ci", html)
+        self.assertIn("secDownloadBtn", html)
+        self.assertIn("itsolutions-global/it-solutions-suite@v1.1.1", html)
+        self.assertIn("tab-panels-stack", html)
+        self.assertIn("7deae0c9b78349ccb96e62cf3c56e747", html)
+
 
 if __name__ == "__main__":
     unittest.main()
