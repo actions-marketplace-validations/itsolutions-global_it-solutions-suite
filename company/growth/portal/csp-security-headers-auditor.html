@@ -301,8 +301,8 @@
 
   <main id="main-content" class="csp-wrap">
     <div style="text-align:center;">
-      <span style="font-size:0.78rem;font-weight:700;padding:4px 12px;border-radius:99px;background:rgba(0,240,255,0.12);color:#00f0ff;border:1px solid rgba(0,240,255,0.35);">
-        OWASP Secure Headers Baseline • 100% Client-Side • Zero Server Uploads
+      <span id="offlineProofBadge" style="display:inline-block;font-size:0.78rem;font-weight:700;padding:4px 12px;border-radius:99px;background:rgba(0,240,255,0.12);color:#00f0ff;border:1px solid rgba(0,240,255,0.35);">
+        OWASP Secure Headers Baseline • Offline-Ready • Disconnect Wi-Fi to Verify
       </span>
       <h1 style="font-size:2.05rem;margin:14px 0 10px;">HTTP Security Headers &amp; <span class="gradient-text">CSP Policy Auditor</span></h1>
       <p style="color:#94a3b8;max-width:780px;margin:0 auto;line-height:1.6;">
@@ -360,6 +360,7 @@
         <button type="button" role="tab" id="tab-vercel" aria-selected="false">2. Hardened vercel.json</button>
         <button type="button" role="tab" id="tab-nginx" aria-selected="false">3. Hardened Nginx</button>
         <button type="button" role="tab" id="tab-cf" aria-selected="false">4. Cloudflare _headers</button>
+        <button type="button" role="tab" id="tab-ci" aria-selected="false">5. GitHub Actions CI</button>
       </div>
 
       <div class="tab-panels-stack">
@@ -418,6 +419,19 @@
               </div>
             </div>
             <pre id="outCf" class="code-out"></pre>
+          </div>
+        </div>
+
+        <div role="tabpanel" id="panel-ci" aria-labelledby="tab-ci" hidden="until-found">
+          <div class="tab-panel-inner">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+              <span style="font-size:0.84rem;color:#cbd5e1;">CI gate: <code>.github/workflows/owasp-headers-check.yml</code> (fails deploy if CSP, HSTS, or nosniff disappears)</span>
+              <div style="display:flex;gap:8px;">
+                <button type="button" id="copyCiBtn" class="btn-export">Copy Workflow YAML</button>
+                <button type="button" id="downloadCiBtn" class="btn-export">Download owasp-headers-check.yml</button>
+              </div>
+            </div>
+            <pre id="outCi" class="code-out"></pre>
           </div>
         </div>
       </div>
@@ -668,6 +682,35 @@
       }, null, 2);
       generatedOutputs.nginx = `# Generated locally via https://itsolutions-global.vercel.app/csp-security-headers-auditor\n` + hardened.map(h => `add_header ${h.key} "${h.value}" always;`).join('\n');
       generatedOutputs.cf = `# Generated locally via https://itsolutions-global.vercel.app/csp-security-headers-auditor\n/*\n` + hardened.map(h => `  ${h.key}: ${h.value}`).join('\n');
+      generatedOutputs.ci = [
+        '# .github/workflows/owasp-headers-check.yml',
+        '# Generated locally via https://itsolutions-global.vercel.app/csp-security-headers-auditor',
+        'name: OWASP HTTP Security Headers Check',
+        'on:',
+        '  workflow_dispatch:',
+        '  schedule:',
+        "    - cron: '0 6 * * *'",
+        'jobs:',
+        '  verify-headers:',
+        '    runs-on: ubuntu-latest',
+        '    steps:',
+        '      - name: Check required security headers via curl -sI',
+        '        env:',
+        '          TARGET_URL: https://yoursite.com',
+        '        run: |',
+        '          set -euo pipefail',
+        '          HEADERS="$(curl -sIL --max-time 15 "$TARGET_URL" | tr -d \'\\r\' | tr \'[:upper:]\' \'[:lower:]\')"',
+        '          MISSING=0',
+        '          for h in "content-security-policy:" "strict-transport-security:" "x-content-type-options:"; do',
+        '            if ! echo "$HEADERS" | grep -q "^$h"; then',
+        '              echo "::error::Missing required security header: $h"',
+        '              MISSING=1',
+        '            else',
+        '              echo "OK: $h present"',
+        '            fi',
+        '          done',
+        '          if [ "$MISSING" -ne 0 ]; then exit 1; fi'
+      ].join('\n');
       generatedOutputs.report = [
         `# OWASP HTTP Security Headers Audit`,
         `**Grade:** ${res.grade} (${res.score}/100) — ${res.passCnt} Passed | ${res.warnCnt} Warnings | ${res.failCnt} Critical/Missing`,
@@ -680,6 +723,7 @@
       document.getElementById('outVercel').textContent = generatedOutputs.vercel;
       document.getElementById('outNginx').textContent = generatedOutputs.nginx;
       document.getElementById('outCf').textContent = generatedOutputs.cf;
+      document.getElementById('outCi').textContent = generatedOutputs.ci;
       document.getElementById('hdrStatus').textContent = `Audit complete: Grade ${res.grade} (${res.score}/100) — ${res.passCnt} passed, ${res.warnCnt} warnings, ${res.failCnt} critical/missing.`;
     }
 
@@ -750,7 +794,28 @@
     ['optStrictCsp', 'optInlineStyle', 'optInlineScript', 'optFrameEmbed', 'optHstsPreload'].forEach(id => {
       document.getElementById(id).addEventListener('change', runAuditAndRender);
     });
+    let hdrDebounceTimer = null;
+    document.getElementById('hdrInput').addEventListener('input', () => {
+      clearTimeout(hdrDebounceTimer);
+      hdrDebounceTimer = setTimeout(runAuditAndRender, 220);
+    });
     document.getElementById('extraDomains').addEventListener('input', runAuditAndRender);
+
+    function updateOfflineBadge() {
+      const badge = document.getElementById('offlineProofBadge');
+      if (!badge) return;
+      if (navigator.onLine === false) {
+        badge.textContent = 'Offline Mode Verified \u2713 — Running 100% Locally';
+        badge.style.background = 'rgba(16,185,129,0.22)';
+        badge.style.color = '#34d399';
+        badge.style.borderColor = 'rgba(16,185,129,0.5)';
+      } else {
+        badge.textContent = 'OWASP Secure Headers Baseline • Offline-Ready • Disconnect Wi-Fi to Verify';
+        badge.style.background = 'rgba(0,240,255,0.12)';
+        badge.style.color = '#00f0ff';
+        badge.style.borderColor = 'rgba(0,240,255,0.35)';
+      }
+    }
 
     function flashHdrCopy(btn, text, statusMsg) {
       navigator.clipboard.writeText(text);
@@ -773,8 +838,12 @@
     document.getElementById('downloadNginxBtn').addEventListener('click', () => downloadText('security-headers.conf', generatedOutputs.nginx));
     document.getElementById('copyCfBtn').addEventListener('click', e => flashHdrCopy(e.currentTarget, generatedOutputs.cf, 'Copied hardened Cloudflare _headers block.'));
     document.getElementById('downloadCfBtn').addEventListener('click', () => downloadText('_headers', generatedOutputs.cf));
+    document.getElementById('copyCiBtn').addEventListener('click', e => flashHdrCopy(e.currentTarget, generatedOutputs.ci, 'Copied GitHub Actions OWASP headers workflow YAML.'));
+    document.getElementById('downloadCiBtn').addEventListener('click', () => downloadText('owasp-headers-check.yml', generatedOutputs.ci));
 
-    window.addEventListener('DOMContentLoaded', loadSampleHeaders);
+    window.addEventListener('online', updateOfflineBadge);
+    window.addEventListener('offline', updateOfflineBadge);
+    window.addEventListener('DOMContentLoaded', () => { updateOfflineBadge(); loadSampleHeaders(); });
   </script>
   <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "7deae0c9b78349ccb96e62cf3c56e747"}'></script>
 </body>

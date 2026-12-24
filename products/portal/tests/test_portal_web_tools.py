@@ -309,6 +309,8 @@ class TestPortalWebTools(unittest.TestCase):
         self.assertIn("7deae0c9b78349ccb96e62cf3c56e747", html)
         self.assertIn("FAQPage", html)
         self.assertIn("SECURITY_HEADER_RULES", html)
+        self.assertIn("offlineProofBadge", html)
+        self.assertIn("owasp-headers-check.yml", html)
         self.assertIn('focusgroup="tablist nomemory"', html)
         self.assertIn('hidden="until-found"', html)
         self.assertIn("container-type: inline-size", html)
