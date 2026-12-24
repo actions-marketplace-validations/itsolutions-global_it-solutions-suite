@@ -206,8 +206,8 @@
 
   <main id="main-content" class="spg-wrap">
     <div style="text-align:center;">
-      <span style="font-size:0.78rem;font-weight:700;padding:4px 12px;border-radius:99px;background:rgba(0,240,255,0.12);color:#00f0ff;border:1px solid rgba(0,240,255,0.35);">
-        Zero Masking Drift • 100% Client-Side • Zero Uploads
+      <span id="offlineProofBadge" style="display:inline-block;font-size:0.78rem;font-weight:700;padding:4px 12px;border-radius:99px;background:rgba(0,240,255,0.12);color:#00f0ff;border:1px solid rgba(0,240,255,0.35);">
+        Offline-Ready • Zero Masking Drift • Disconnect Wi-Fi to Verify
       </span>
       <h1 style="font-size:2.05rem;margin:14px 0 10px;">Postgres PII Guard &amp; <span class="gradient-text">AI Agent Allowlist Views</span></h1>
       <p style="color:#94a3b8;max-width:800px;margin:0 auto;line-height:1.6;">
@@ -315,7 +315,15 @@
                 <button type="button" id="downloadYamlBtn" class="btn-export">Download pii_classification.yml</button>
               </div>
             </div>
-            <pre id="outYaml" class="code-out"></pre>
+            <pre id="outYaml" class="code-out" style="margin-bottom:16px;"></pre>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;padding-top:14px;border-top:1px solid rgba(148,163,184,0.18);flex-wrap:wrap;">
+              <span style="font-size:0.84rem;color:#cbd5e1;">GitHub Actions CI Drift Gate (<code>.github/workflows/sql-pii-drift-check.yml</code>)</span>
+              <div style="display:flex;gap:8px;">
+                <button type="button" id="copyCiBtn" class="btn-export">Copy Workflow YAML</button>
+                <button type="button" id="downloadCiBtn" class="btn-export">Download Workflow</button>
+              </div>
+            </div>
+            <pre id="outCi" class="code-out"></pre>
           </div>
         </div>
 
@@ -536,10 +544,49 @@
 
       generated.sql = sqlLines.join('\n');
       generated.yaml = yamlLines.join('\n');
+      generated.ci = [
+        `# .github/workflows/sql-pii-drift-check.yml`,
+        `# Generated locally via https://itsolutions-global.vercel.app/sql-pii-guard`,
+        `name: SQL PII Classification Drift Check`,
+        `on: [pull_request]`,
+        `jobs:`,
+        `  check-pii-drift:`,
+        `    runs-on: ubuntu-latest`,
+        `    steps:`,
+        `      - uses: actions/checkout@v4`,
+        `      - uses: actions/setup-python@v5`,
+        `        with:`,
+        `          python-version: '3.12'`,
+        `      - run: pip install pyyaml psycopg[binary]`,
+        `      - name: Fail on unclassified columns`,
+        `        env:`,
+        `          DATABASE_URL: \${{ secrets.STAGING_DATABASE_URL }}`,
+        `        run: |`,
+        `          python - <<'PY'`,
+        `          import os, sys, yaml, psycopg`,
+        `          cfg = yaml.safe_load(open('pii_classification.yml'))`,
+        `          tables = cfg.get('tables', {})`,
+        `          missing = []`,
+        `          with psycopg.connect(os.environ['DATABASE_URL']) as conn:`,
+        `              rows = conn.execute("""`,
+        `                  SELECT table_schema || '.' || table_name, column_name`,
+        `                  FROM information_schema.columns`,
+        `                  WHERE table_schema = 'public'`,
+        `              """).fetchall()`,
+        `          for tbl, col in rows:`,
+        `              if tbl in tables and col not in tables[tbl]:`,
+        `                  missing.append(f"{tbl}.{col}")`,
+        `          if missing:`,
+        `              print("Unclassified columns detected:", ", ".join(missing))`,
+        `              sys.exit(1)`,
+        `          print("All columns classified cleanly.")`,
+        `          PY`
+      ].join('\n');
       generated.md = mdLines.join('\n');
 
       document.getElementById('outSql').textContent = generated.sql;
       document.getElementById('outYaml').textContent = generated.yaml;
+      document.getElementById('outCi').textContent = generated.ci;
       document.getElementById('outMd').textContent = generated.md;
     }
 
@@ -674,9 +721,35 @@
     document.getElementById('downloadSqlBtn').addEventListener('click', () => downloadText('agent_ro_views.sql', generated.sql));
     document.getElementById('copyYamlBtn').addEventListener('click', e => flashCopy(e.currentTarget, generated.yaml, 'Copied pii_classification.yml manifest.'));
     document.getElementById('downloadYamlBtn').addEventListener('click', () => downloadText('pii_classification.yml', generated.yaml));
+    document.getElementById('copyCiBtn').addEventListener('click', e => flashCopy(e.currentTarget, generated.ci, 'Copied GitHub Actions SQL PII drift check workflow.'));
+    document.getElementById('downloadCiBtn').addEventListener('click', () => downloadText('sql-pii-drift-check.yml', generated.ci));
     document.getElementById('copyMdBtn').addEventListener('click', e => flashCopy(e.currentTarget, generated.md, 'Copied Markdown report.'));
 
-    window.addEventListener('DOMContentLoaded', loadSample);
+    // Debounced live auto-analyze on paste/input
+    let _sqlTimer = null;
+    document.getElementById('sqlInput').addEventListener('input', () => {
+      clearTimeout(_sqlTimer);
+      _sqlTimer = setTimeout(analyze, 220);
+    });
+
+    function updateOfflineBadge() {
+      const badge = document.getElementById('offlineProofBadge');
+      if (!badge) return;
+      if (navigator.onLine === false) {
+        badge.textContent = 'Offline Mode Verified \u2713 — Running 100% Locally';
+        badge.style.background = 'rgba(16,185,129,0.22)';
+        badge.style.color = '#34d399';
+        badge.style.borderColor = 'rgba(16,185,129,0.65)';
+      } else {
+        badge.textContent = 'Offline-Ready • Zero Masking Drift • Disconnect Wi-Fi to Verify';
+        badge.style.background = 'rgba(0,240,255,0.12)';
+        badge.style.color = '#00f0ff';
+        badge.style.borderColor = 'rgba(0,240,255,0.35)';
+      }
+    }
+    window.addEventListener('online', updateOfflineBadge);
+    window.addEventListener('offline', updateOfflineBadge);
+    window.addEventListener('DOMContentLoaded', () => { updateOfflineBadge(); loadSample(); });
   </script>
   <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "7deae0c9b78349ccb96e62cf3c56e747"}'></script>
 </body>
